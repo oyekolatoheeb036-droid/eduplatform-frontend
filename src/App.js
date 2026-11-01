@@ -29,6 +29,13 @@ import Portfolio from './pages/Portfolio';
 import TeacherInbox from "./pages/TeacherInbox";
 import SetTheoryExplorer from './pages/SetTheoryExplorer';
 import LiveQuiz from './pages/LiveQuiz';
+import WaecPractice from './pages/WaecPractice';
+import WaecHome from './pages/WaecHome';
+import WaecQuestion from './pages/WaecQuestion';
+import WaecObjective from './pages/WaecObjective';
+import WaecObjectiveQuestion from './pages/WaecObjectiveQuestion';
+import WaecObjectiveSession from './pages/WaecObjectiveSession';
+import WaecObjectiveResults from './pages/WaecObjectiveResults';
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -42,6 +49,7 @@ function Navbar() {
     { label: 'Courses', path: '/courses' },
     { label: 'Math Tools', path: '/math-tools' },
     { label: 'Live Quiz', path: '/live-quiz' },
+        { label: 'WAEC Practice', path: '/waec' },
     { label: 'Community', path: '/community' },
     { label: 'Our Founder', path: '/oyekola-toheeb' },
   ];
@@ -205,6 +213,7 @@ function Navbar() {
             <Link to="/courses" style={navStyles.navLink}>Courses</Link>
             <Link to="/math-tools" style={navStyles.navLink}>Math Tools</Link>
             <Link to="/live-quiz" style={navStyles.navLink}>Live Quiz</Link>
+                       <Link to="/waec" style={navStyles.navLink}>WAEC Practice</Link>
             <Link to="/community" style={navStyles.navLink}>Community</Link>
             <Link to="/oyekola-toheeb" style={navStyles.navLink}>Our Founder</Link>
             {user && user.role === 'student' && (
@@ -288,6 +297,41 @@ function App() {
         <Route path="/community" element={<Community />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/about" element={<About />} />
+                <Route path="/waec/objective/practice/:sessionId" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <WaecObjectiveSession />
+          </ProtectedRoute>
+        } />
+        <Route path="/waec/objective/results/:sessionId" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <WaecObjectiveResults />
+          </ProtectedRoute>
+        } />
+        <Route path="/waec/objective" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <WaecObjective />
+          </ProtectedRoute>
+        } />
+        <Route path="/waec/objective/question/:id" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <WaecObjectiveQuestion />
+          </ProtectedRoute>
+        } />
+        <Route path="/waec" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <WaecHome />
+          </ProtectedRoute>
+        } />
+        <Route path="/waec/theory" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <WaecPractice />
+          </ProtectedRoute>
+        } />
+        <Route path="/waec/question/:id" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <WaecQuestion />
+          </ProtectedRoute>
+        } />
         <Route path="/teacher/inbox" element={<TeacherInbox />} />
         <Route path="/oyekola-toheeb" element={<Portfolio />} />
         <Route path="/dashboard" element={
