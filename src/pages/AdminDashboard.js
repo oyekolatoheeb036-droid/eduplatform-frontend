@@ -17,7 +17,7 @@ import QuizIcon from '@mui/icons-material/Quiz';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
-const API = 'https://eduplatform-api-pol1.onrender.com';
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 
 function AdminDashboard() {
   const [stats, setStats] = useState({ total_users: 0, total_courses: 0, total_enrollments: 0, total_lessons: 0 });
@@ -47,8 +47,8 @@ function AdminDashboard() {
   const fetchData = async () => {
     try {
       const [usersRes, statsRes] = await Promise.all([
-        axios.get(`${API}/api/admin/users`),
-        axios.get(`${API}/api/admin/stats`)
+        axios.get(`${API}/api/admin/users`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } }),
+        axios.get(`${API}/api/admin/stats`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
       ]);
       setUsers(usersRes.data.users);
       setCourses(usersRes.data.courses);
@@ -61,7 +61,7 @@ function AdminDashboard() {
   const handleViewQuizResults = async (student) => {
     setSelectedStudent(student);
     try {
-      const res = await axios.get(`${API}/api/quiz/my-results/${student.id}`);
+      const res = await axios.get(`${API}/api/quiz/my-results/${student.id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setQuizAttempts(res.data);
     } catch (err) {
       setQuizAttempts([]);
@@ -71,7 +71,7 @@ function AdminDashboard() {
 
   const handleDeleteUser = async () => {
     try {
-      await axios.delete(`${API}/api/admin/users/${selectedUser.id}`);
+      await axios.delete(`${API}/api/admin/users/${selectedUser.id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage(`User "${selectedUser.name}" deleted successfully!`);
       setOpenDeleteUserDialog(false);
@@ -84,7 +84,7 @@ function AdminDashboard() {
 
   const handleDeleteCourse = async () => {
     try {
-      await axios.delete(`${API}/api/courses/${selectedCourse.id}`);
+      await axios.delete(`${API}/api/courses/${selectedCourse.id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage(`Course "${selectedCourse.title}" deleted successfully!`);
       setOpenDeleteCourseDialog(false);
@@ -97,7 +97,7 @@ function AdminDashboard() {
 
   const handleUpdateRole = async () => {
     try {
-      await axios.put(`${API}/api/admin/users/${selectedUser.id}/role`, { role: newRole });
+      await axios.put(`${API}/api/admin/users/${selectedUser.id}/role`, { role: newRole }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage(`Role updated to "${newRole}" successfully!`);
       setOpenEditRoleDialog(false);
@@ -433,7 +433,7 @@ function AllQuizAttemptsTable({ fontStyle, bodyFont, isMobile }) {
   useEffect(() => {
     const fetchAllAttempts = async () => {
       try {
-        const res = await axios.get(`${API}/api/quiz/all-attempts`);
+        const res = await axios.get(`${API}/api/quiz/all-attempts`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
         setAttempts(res.data);
       } catch (err) {
         console.log(err);

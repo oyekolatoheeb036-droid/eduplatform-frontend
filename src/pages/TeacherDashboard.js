@@ -81,7 +81,7 @@ function TeacherDashboard() {
         title: newCourse.title,
         description: newCourse.description,
         instructor_id
-      });
+      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage('Course created successfully!');
       setOpenDialog(false);
@@ -98,7 +98,7 @@ function TeacherDashboard() {
       await axios.put(`${API}/api/courses/${selectedCourse.id}`, {
         title: editCourse.title,
         description: editCourse.description
-      });
+      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage('Course updated successfully!');
       setOpenEditDialog(false);
@@ -111,7 +111,7 @@ function TeacherDashboard() {
 
   const handleDeleteCourse = async () => {
     try {
-      await axios.delete(`${API}/api/courses/${selectedCourse.id}`);
+      await axios.delete(`${API}/api/courses/${selectedCourse.id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage('Course deleted successfully!');
       setOpenDeleteDialog(false);

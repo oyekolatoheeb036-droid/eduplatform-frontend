@@ -12,7 +12,7 @@ import CalculateIcon from '@mui/icons-material/Calculate';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 
-const API = 'https://eduplatform-api-pol1.onrender.com';
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 
 function Dashboard() {
   const [enrolledCourses, setEnrolledCourses] = useState([]);
@@ -34,11 +34,11 @@ function Dashboard() {
   useEffect(() => {
     if (!student_id) return;
 
-    axios.get(`${API}/api/enrollments/${student_id}`)
+    axios.get(`${API}/api/enrollments/${student_id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
       .then(res => {
         setEnrolledCourses(res.data);
         res.data.forEach(course => {
-          axios.get(`${API}/api/progress/${student_id}/${course.id}`)
+          axios.get(`${API}/api/progress/${student_id}/${course.id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
             .then(progressRes => {
               setProgress(prev => ({ ...prev, [course.id]: progressRes.data }));
             })
@@ -47,7 +47,7 @@ function Dashboard() {
       })
       .catch(err => console.log(err));
 
-    axios.get(`${API}/api/quiz/my-results/${student_id}`)
+    axios.get(`${API}/api/quiz/my-results/${student_id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
       .then(async res => {
         setQuizResults(res.data);
         // Fetch total marks for each quiz

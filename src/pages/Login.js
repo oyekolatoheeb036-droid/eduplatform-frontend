@@ -13,7 +13,7 @@ import LockResetIcon from '@mui/icons-material/LockReset';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
-const API = 'https://eduplatform-api-pol1.onrender.com';
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 
 const ForgotPasswordModal = ({ open, onClose, bodyFont, fontStyle }) => {
   const [email, setEmail] = useState('');

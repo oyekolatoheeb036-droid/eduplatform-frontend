@@ -15,7 +15,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useAuth } from '../AuthContext';
 import { formatDistanceToNow } from 'date-fns';
 
-const API = 'https://eduplatform-api-pol1.onrender.com';
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 
 const fontStyle = { fontFamily: "'Space Grotesk', sans-serif" };
 const bodyFont = { fontFamily: "'Inter', sans-serif" };
@@ -52,7 +52,7 @@ const ReplyBox = ({ postId, studentId, studentName, onReplyAdded }) => {
     try {
       await axios.post(`${API}/api/community/${postId}/replies`, {
         student_id: studentId, student_name: studentName, content: text.trim()
-      });
+      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setText('');
       onReplyAdded();
     } catch (err) { console.log(err); }
@@ -88,7 +88,7 @@ const PostCard = ({ post, studentId, studentName, userRole, likedPosts, onLike, 
   const fetchReplies = async () => {
     setLoadingReplies(true);
     try {
-      const res = await axios.get(`${API}/api/community/${post.id}/replies`);
+      const res = await axios.get(`${API}/api/community/${post.id}/replies`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setReplies(res.data);
     } catch (err) { console.log(err); }
     finally { setLoadingReplies(false); }
@@ -101,7 +101,7 @@ const PostCard = ({ post, studentId, studentName, userRole, likedPosts, onLike, 
 
   const handleDeleteReply = async (replyId) => {
     try {
-      await axios.delete(`${API}/api/community/replies/${replyId}`);
+      await axios.delete(`${API}/api/community/replies/${replyId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setReplies(prev => prev.filter(r => r.id !== replyId));
     } catch (err) { console.log(err); }
   };
@@ -237,7 +237,7 @@ function Community() {
       if (activeTab !== 0 && selectedCourse) {
         url = `${API}/api/community/course/${selectedCourse.id}`;
       }
-      const res = await axios.get(url);
+      const res = await axios.get(url, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setPosts(res.data);
     } catch (err) { console.log(err); }
     finally { setLoading(false); }
@@ -252,14 +252,14 @@ function Community() {
 
   const fetchEnrolledCourses = async () => {
     try {
-      const res = await axios.get(`${API}/api/enrollments/${studentId}`);
+      const res = await axios.get(`${API}/api/enrollments/${studentId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setEnrolledCourses(res.data);
     } catch (err) { console.log(err); }
   };
 
   const fetchLikes = async () => {
     try {
-      const res = await axios.get(`${API}/api/community/likes/${studentId}`);
+      const res = await axios.get(`${API}/api/community/likes/${studentId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setLikedPosts(res.data);
     } catch (err) { console.log(err); }
   };
@@ -274,7 +274,7 @@ function Community() {
         course_id: selectedCourse?.id || null,
         course_name: selectedCourse?.title || null,
         content: newPost.trim()
-      });
+      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setNewPost('');
       fetchPosts();
     } catch (err) { console.log(err); }
@@ -284,7 +284,7 @@ function Community() {
   const handleLike = async (postId) => {
     if (!user) return;
     try {
-      const res = await axios.post(`${API}/api/community/${postId}/like`, { student_id: studentId });
+      const res = await axios.post(`${API}/api/community/${postId}/like`, { student_id: studentId }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       if (res.data.liked) {
         setLikedPosts(prev => [...prev, postId]);
       } else {
@@ -298,7 +298,7 @@ function Community() {
 
   const handleDelete = async (postId) => {
     try {
-      await axios.delete(`${API}/api/community/${postId}`);
+      await axios.delete(`${API}/api/community/${postId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setPosts(prev => prev.filter(p => p.id !== postId));
     } catch (err) { console.log(err); }
   };

@@ -21,7 +21,7 @@ import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import { InlineMath, BlockMath } from 'react-katex';
 import 'katex/dist/katex.min.css';
 
-const API = 'https://eduplatform-api-pol1.onrender.com';
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 
 const sectionTypes = [
   { type: 'introduction', label: '📖 Introduction', color: '#1a237e' },
@@ -551,7 +551,7 @@ function Lessons() {
     axios.get(`${API}/api/lessons/${course_id}`)
       .then(res => { setLessons(res.data); if (res.data.length > 0) setSelectedLesson(res.data[0]); })
       .catch(err => console.log(err));
-    axios.get(`${API}/api/progress/${student_id}/${course_id}`)
+    axios.get(`${API}/api/progress/${student_id}/${course_id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
       .then(res => setProgress(res.data))
       .catch(err => console.log(err));
   }, [course_id]);
@@ -575,11 +575,9 @@ function Lessons() {
 
   const handleComplete = async () => {
     try {
-      await axios.post(`${API}/api/progress/complete`, {
-        student_id, lesson_id: selectedLesson.id, course_id: parseInt(course_id)
-      });
+      await axios.post(`${API}/api/progress/complete`, { student_id, lesson_id: selectedLesson.id, course_id: parseInt(course_id) }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessage('Lesson marked as complete! 🎉');
-      const res = await axios.get(`${API}/api/progress/${student_id}/${course_id}`);
+      const res = await axios.get(`${API}/api/progress/${student_id}/${course_id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setProgress(res.data);
     } catch { setMessage('Error marking lesson complete.'); }
   };

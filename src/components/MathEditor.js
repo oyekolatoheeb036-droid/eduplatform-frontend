@@ -230,7 +230,7 @@ function MathEditor({ value, onChange, label }) {
     try {
       const formData = new FormData();
       formData.append('image', img.file);
-      const res = await fetch('https://eduplatform-api-pol1.onrender.com/api/upload/image', { method: 'POST', body: formData });
+      const res = await fetch((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + '/api/upload/image', { method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.getItem('token') }, body: formData });
       const data = await res.json();
       const imageUrl = data.url;
       setImages(prev => prev.map((im, i) => i === index ? { ...im, uploading: false, url: imageUrl } : im));

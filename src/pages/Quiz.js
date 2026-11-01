@@ -15,7 +15,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { InlineMath, BlockMath } from 'react-katex';
 import 'katex/dist/katex.min.css';
 
-const API = 'https://eduplatform-api-pol1.onrender.com';
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 const fontStyle = { fontFamily: "'Space Grotesk', sans-serif" };
 const bodyFont = { fontFamily: "'Inter', sans-serif" };
 
@@ -87,7 +87,7 @@ function Quiz() {
         const base64 = await toBase64(file);
         const res = await fetch(`${API}/api/upload/quiz-image`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('token') },
           body: JSON.stringify({ image: base64, folder: 'quiz_answers' })
         });
         const data = await res.json();
@@ -120,11 +120,11 @@ function Quiz() {
     try {
       const res = await axios.post(`${API}/api/quiz/submit`, {
         student_id, quiz_id: quiz.id, answers
-      });
+      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setResult(res.data);
       // Fetch detailed attempt with answers for review
       if (res.data.attempt_id) {
-        const detailRes = await axios.get(`${API}/api/quiz/attempt/${res.data.attempt_id}`);
+        const detailRes = await axios.get(`${API}/api/quiz/attempt/${res.data.attempt_id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
         setAttemptDetails(detailRes.data);
       }
     } catch (err) {

@@ -46,7 +46,7 @@ function Courses() {
       .catch(err => console.log(err));
 
     if (student_id) {
-      axios.get(`https://eduplatform-api-pol1.onrender.com/api/enrollments/${student_id}`)
+      axios.get((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + `/api/enrollments/${student_id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
         .then(res => setEnrolledCourses(res.data.map(c => c.id)))
         .catch(err => console.log(err));
     }
@@ -68,9 +68,7 @@ function Courses() {
         setMessage('Please login first to enroll in a course!');
         return;
       }
-      await axios.post('https://eduplatform-api-pol1.onrender.com/api/enrollments', {
-        student_id, course_id
-      });
+      await axios.post((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + '/api/enrollments', { student_id, course_id }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage('Successfully enrolled in the course! 🎉');
       setEnrolledCourses(prev => [...prev, course_id]);
