@@ -21,7 +21,7 @@ import MathEditor from '../components/MathEditor';
 import QuizFields from '../components/QuizFields';
 import HtmlFields from '../components/HtmlFields';
 
-const API = 'https://eduplatform-api-pol1.onrender.com';
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 
 const sectionTypes = [
   { type: 'introduction', label: '📖 Introduction', color: '#1a237e' },
@@ -82,7 +82,7 @@ const TeacherQAPanel = ({ lessonId, sectionId, sectionTitle, isMobile }) => {
 
   const fetchQuestions = () => {
     if (sectionId) {
-      axios.get(`${API}/api/questions/section/${sectionId}`)
+      axios.get(`${API}/api/questions/section/${sectionId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
         .then(res => setQuestions(res.data))
         .catch(err => console.log(err));
     }
@@ -96,7 +96,7 @@ const TeacherQAPanel = ({ lessonId, sectionId, sectionTitle, isMobile }) => {
     if (!answerText.trim()) return;
     setSaving(true);
     try {
-      await axios.put(`${API}/api/questions/${questionId}/answer`, { answer_text: answerText.trim() });
+      await axios.put(`${API}/api/questions/${questionId}/answer`, { answer_text: answerText.trim() }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setAnswerText('');
       setAnsweringId(null);
       fetchQuestions();
@@ -106,7 +106,7 @@ const TeacherQAPanel = ({ lessonId, sectionId, sectionTitle, isMobile }) => {
 
   const handleDelete = async (questionId) => {
     try {
-      await axios.delete(`${API}/api/questions/${questionId}`);
+      await axios.delete(`${API}/api/questions/${questionId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       fetchQuestions();
     } catch (err) { console.log(err); }
   };
@@ -292,7 +292,7 @@ function LessonBuilder() {
       website_url: newSection.website_url, order_number: sections.length + 1, 
       ai_context: newSection.ai_context, starter_prompt: newSection.starter_prompt,
       html_content: newSection.html_content
-    });
+    }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
 
     setMessageType('success');
     setMessage('Section added successfully! 🎉');
@@ -304,7 +304,7 @@ function LessonBuilder() {
 
   const handleDeleteSection = async (id) => {
     try {
-      await axios.delete(`${API}/api/sections/${id}`);
+      await axios.delete(`${API}/api/sections/${id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       fetchSections();
     } catch (err) { console.log(err); }
   };
@@ -326,7 +326,7 @@ function LessonBuilder() {
       title: editData.title, content: editData.content, video_url: editData.video_url,
       website_url: editData.website_url, ai_context: editData.ai_context, 
       starter_prompt: editData.starter_prompt, html_content: editData.html_content
-    });
+    }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
     setMessageType('success');
     setMessage('Section updated successfully! ✅');
     setEditDialogOpen(false);

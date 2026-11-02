@@ -319,7 +319,7 @@ const QASection = ({ lessonId, sectionId, studentId, studentName, bodyFont, font
 
   const fetchMyQuestions = () => {
     if (sectionId && studentId) {
-      axios.get(`${API}/api/questions/section/${sectionId}/student/${studentId}`)
+      axios.get(`${API}/api/questions/section/${sectionId}/student/${studentId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
         .then(res => setQuestions(res.data))
         .catch(err => console.log(err));
     }
@@ -335,7 +335,7 @@ const QASection = ({ lessonId, sectionId, studentId, studentName, bodyFont, font
         lesson_id: lessonId, section_id: sectionId,
         student_id: studentId, student_name: studentName,
         question_text: questionText.trim()
-      });
+      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setQuestionText('');
       setSubmitted(true);
       fetchMyQuestions();

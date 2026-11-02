@@ -52,7 +52,7 @@ function CourseLessons() {
 
   const fetchLessons = async () => {
     try {
-      const res = await axios.get(`https://eduplatform-api-pol1.onrender.com/api/lessons/${course_id}`);
+      const res = await axios.get((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + `/api/lessons/${course_id}`);
       setLessons(res.data);
     } catch (err) {
       console.log(err);
@@ -61,13 +61,13 @@ function CourseLessons() {
 
   const handleCreateLesson = async () => {
     try {
-      await axios.post('https://eduplatform-api-pol1.onrender.com/api/lessons', {
+      await axios.post((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + '/api/lessons', {
         course_id: parseInt(course_id),
         title: newLesson.title,
         content: '',
         duration: parseFloat(newLesson.duration) || 0,
         order_number: lessons.length + 1
-      });
+      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage('Lesson created successfully! 🎉');
       setOpenAddDialog(false);
@@ -81,13 +81,13 @@ function CourseLessons() {
 
   const handleEditLesson = async () => {
     try {
-      await axios.put(`https://eduplatform-api-pol1.onrender.com/api/lessons/${selectedLesson.id}`, {
+      await axios.put((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + `/api/lessons/${selectedLesson.id}`, {
         title: editLesson.title,
         content: selectedLesson.content,
         video_url: selectedLesson.video_url,
         duration: parseFloat(editLesson.duration) || 0,
         order_number: selectedLesson.order_number
-      });
+      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage('Lesson updated successfully! ✅');
       setOpenEditDialog(false);
@@ -100,7 +100,7 @@ function CourseLessons() {
 
   const handleDeleteLesson = async () => {
     try {
-      await axios.delete(`https://eduplatform-api-pol1.onrender.com/api/lessons/${selectedLesson.id}`);
+      await axios.delete((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + `/api/lessons/${selectedLesson.id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
       setMessageType('success');
       setMessage('Lesson deleted successfully! 🗑️');
       setOpenDeleteDialog(false);
