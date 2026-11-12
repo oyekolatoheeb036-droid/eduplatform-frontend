@@ -6,8 +6,8 @@ import { useAuth } from '../AuthContext';
 import { API } from '../config';
 
 const ROLE_LABEL = { school_admin: 'School admin', teacher: 'Teacher', student: 'Student' };
-const primaryBtn = { backgroundColor: '#1a237e', color: '#fff', textTransform: 'none', fontWeight: 600, '&:hover': { backgroundColor: '#283593' }, '&.Mui-disabled': { backgroundColor: '#c5cae9', color: '#fff' } };
-const cardStyle = { borderRadius: '18px', padding: '20px', marginBottom: '16px' };
+const primaryBtn = { backgroundColor: '#ff6f00', color: '#fff', borderRadius: '12px', px: 3, textTransform: 'none', fontWeight: 700, boxShadow: '0 4px 0 #B45309, 0 8px 16px rgba(255,111,0,0.35)', transition: 'transform 0.15s ease, box-shadow 0.15s ease', '&:hover': { backgroundColor: '#F59E0B', transform: 'translateY(-2px)' }, '&:active': { transform: 'translateY(3px)', boxShadow: '0 1px 0 #B45309' }, '&.Mui-disabled': { backgroundColor: '#E4E7F2', color: '#9aa0b8', boxShadow: 'none' } };
+const cardStyle = { borderRadius: '20px', padding: '24px', marginBottom: '22px', border: '1px solid #E4E7F2', borderTop: '4px solid #ff6f00', background: '#fff', boxShadow: '0 1px 2px rgba(26,35,126,0.06), 0 6px 16px rgba(26,35,126,0.08), 0 16px 32px rgba(26,35,126,0.06)', transition: 'transform 0.25s ease, box-shadow 0.25s ease', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 2px 4px rgba(26,35,126,0.08), 0 12px 24px rgba(26,35,126,0.12), 0 24px 48px rgba(26,35,126,0.10)' } };
 
 function SchoolMembers() {
   const { schoolId } = useParams();
@@ -75,9 +75,15 @@ function SchoolMembers() {
   };
 
   return (
-    <Box sx={{ maxWidth: 900, margin: '0 auto', padding: isMobile ? '16px' : '32px', background: '#fafafa', minHeight: '100vh', ...bodyFont }}>
-      <Button size="small" sx={{ textTransform: 'none', mb: 1 }} onClick={() => navigate('/schools')}>Back to schools</Button>
-      <Typography variant="h4" sx={{ ...fontStyle, fontWeight: 700, color: '#1a237e', mb: 2 }}>Members{schoolName ? ': ' + schoolName : ''}</Typography>
+    <Box sx={{ padding: isMobile ? '16px' : '32px max(32px, calc((100% - 900px) / 2))', background: '#F4F6FC', minHeight: '100vh', ...bodyFont }}>
+      <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: '24px', mb: 3.5, p: isMobile ? '24px 20px' : '36px 44px', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a237e 55%, #1E2A78 100%)', boxShadow: '0 4px 8px rgba(10,10,10,0.15), 0 16px 32px rgba(26,35,126,0.25), 0 32px 64px rgba(26,35,126,0.18)' }}>
+        <Box sx={{ position: 'absolute', right: '-30px', top: '-40px', width: '200px', height: '230px', background: '#ff6f00', opacity: 0.92, clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} />
+        <Box sx={{ position: 'absolute', right: '130px', bottom: '-50px', width: '110px', height: '126px', background: 'rgba(255,255,255,0.10)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} />
+        <Button size="small" onClick={() => navigate('/schools')} sx={{ position: 'relative', textTransform: 'none', color: '#E4E7F2', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '10px', px: 1.75, mb: 1.5, ...bodyFont, '&:hover': { color: '#fff', background: 'rgba(255,255,255,0.12)' } }}>← Back to schools</Button>
+        {schoolName && (<Typography sx={{ position: 'relative', color: '#ff6f00', fontWeight: 700, fontSize: '12px', letterSpacing: '3px', textTransform: 'uppercase', mb: 1, ...bodyFont }}>{schoolName}</Typography>)}
+        <Typography sx={{ position: 'relative', color: '#fff', fontWeight: 800, fontSize: isMobile ? '32px' : '42px', lineHeight: 1.1, ...fontStyle }}>Members</Typography>
+        <Typography sx={{ position: 'relative', color: '#E4E7F2', fontSize: isMobile ? '14px' : '16px', mt: 1.25, ...bodyFont }}>Add people, change roles and manage who belongs to this school.</Typography>
+      </Box>
       {message && <Alert severity={messageType} onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
 
       {canAdd && (
@@ -100,7 +106,7 @@ function SchoolMembers() {
         <Typography sx={{ ...fontStyle, fontWeight: 700, mb: 1 }}>Members ({members.length})</Typography>
         {members.length === 0 && <Typography variant="body2">No members to show.</Typography>}
         {members.map(m => (
-          <Box key={m.id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap', py: 1, borderBottom: '1px solid #f0f0f0' }}>
+          <Box key={m.id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap', p: 1.5, mb: 1.25, borderRadius: '14px', background: '#F6F7FC', border: '1px solid #E4E7F2' }}>
             <Box>
               <Typography sx={{ fontWeight: 600 }}>{m.name}</Typography>
               <Typography variant="body2" sx={{ color: '#666', wordBreak: 'break-all' }}>{m.email}</Typography>
