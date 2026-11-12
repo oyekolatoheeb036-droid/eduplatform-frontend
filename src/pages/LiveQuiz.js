@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import io from 'socket.io-client';
 import { useAuth } from '../AuthContext';
+import MathText from '../components/MathText';
 
-const API_URL = 'https://eduplatform-api-pol1.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 
 // ── Design tokens (Enhanced for 3D) ──
 const colors = {
@@ -313,13 +314,8 @@ const styles = {
   },
 };
 
-const TOPICS = [
-  'Quadratic Equations',
-  'Linear Equations',
-  'Set Theory',
-];
 
-const TIMER_OPTIONS = [10, 15, 30, 60];
+const TIMER_OPTIONS = [15, 30, 45, 60];
 
 function LiveQuiz() {
   const { user } = useAuth();
@@ -327,8 +323,10 @@ function LiveQuiz() {
 
   // duel setup
   const [selectedTopic, setSelectedTopic] = useState(null);
+  const [topics, setTopics] = useState([]);
+  const [topicsError, setTopicsError] = useState(null);
   const [opponentEmail, setOpponentEmail] = useState('');
-  const [selectedTimer, setSelectedTimer] = useState(15);
+  const [selectedTimer, setSelectedTimer] = useState(30);
   const [creating, setCreating] = useState(false);
   const [setupError, setSetupError] = useState(null);
 
@@ -397,6 +395,14 @@ function LiveQuiz() {
     return res.data;
   }, []);
 
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    axios
+      .get(`${API_URL}/api/duels/topics`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => setTopics(res.data.topics))
+      .catch(() => setTopicsError('Could not load topics. Please refresh the page.'));
+  }, []);
+
   const handleChallenge = async () => {
     setSetupError(null);
     if (!selectedTopic) {
@@ -416,7 +422,7 @@ function LiveQuiz() {
           opponentEmail: opponentEmail.trim(),
           topic: selectedTopic,
           timePerQuestionSeconds: selectedTimer,
-          numQuestions: 10,
+          numQuestions: Math.min(10, (topics.find((t) => t.topic === selectedTopic) || {}).question_count || 10),
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -618,16 +624,25 @@ function LiveQuiz() {
             <div style={styles.card}>
               <div style={styles.label}>Select Topic</div>
               <div style={styles.topicGrid}>
-                {TOPICS.map((topic) => (
-                  <button
-                    key={topic}
-                    className="nf-3d-btn"
-                    style={styles.topicButton(selectedTopic === topic)}
-                    onClick={() => setSelectedTopic(topic)}
-                  >
-                    {topic}
-                  </button>
-                ))}
+                {topicsError && <div style={{ color: colors.amber }}>{topicsError}</div>}
+                {topics.map((t) => {
+                  const tooFew = t.topic !== 'Mixed' && t.question_count < 5;
+                  return (
+                    <button
+                      key={t.topic}
+                      className="nf-3d-btn"
+                      style={{
+                        ...styles.topicButton(selectedTopic === t.topic),
+                        ...(tooFew ? { opacity: 0.45, cursor: 'not-allowed' } : {}),
+                      }}
+                      disabled={tooFew}
+                      onClick={() => setSelectedTopic(t.topic)}
+                    >
+                      {t.topic === 'Mixed' ? 'Mixed (all topics)' : t.topic}{' '}
+                      <span style={{ opacity: 0.7, fontSize: '0.8em' }}>({t.question_count})</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -702,7 +717,18 @@ function LiveQuiz() {
               )} />
             </div>
 
-            <div style={styles.questionText}>{questions[currentIndex].question_text}</div>
+            <div style={styles.questionText}>
+              <MathText>{questions[currentIndex].question_text}</MathText>
+            </div>
+            {questions[currentIndex].diagram_url && (
+              <div style={{ textAlign: 'center', margin: '0 0 16px' }}>
+                <img
+                  src={questions[currentIndex].diagram_url}
+                  alt="Diagram for this question"
+                  style={{ maxWidth: '100%', maxHeight: 260, background: '#fff', borderRadius: 8, padding: 8 }}
+                />
+              </div>
+            )}
 
             {['A', 'B', 'C', 'D'].map((letter) => {
               const optionText = questions[currentIndex][`option_${letter.toLowerCase()}`];
@@ -718,7 +744,7 @@ function LiveQuiz() {
                   onClick={() => handleAnswer(letter)}
                   disabled={!!selectedAnswer}
                 >
-                  <strong style={{ marginRight: '10px', color: colors.amber }}>{letter}.</strong> {optionText}
+                  <strong style={{ marginRight: '10px', color: colors.amber }}>{letter}.</strong> <MathText>{optionText}</MathText>
                 </button>
               );
             })}

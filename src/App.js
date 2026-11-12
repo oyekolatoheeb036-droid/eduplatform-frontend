@@ -36,6 +36,12 @@ import WaecObjective from './pages/WaecObjective';
 import WaecObjectiveQuestion from './pages/WaecObjectiveQuestion';
 import WaecObjectiveSession from './pages/WaecObjectiveSession';
 import WaecObjectiveResults from './pages/WaecObjectiveResults';
+import Schools from './pages/Schools';
+import QuestionBank from './pages/QuestionBank';
+import SchoolExams from './pages/SchoolExams';
+import SchoolMembers from './pages/SchoolMembers';
+import SchoolExamsStudent from './pages/SchoolExamsStudent';
+import SchoolResults from './pages/SchoolResults';
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -53,6 +59,13 @@ function Navbar() {
     { label: 'Community', path: '/community' },
     { label: 'Our Founder', path: '/oyekola-toheeb' },
   ];
+
+  if (user) {
+    navItems.push({ label: 'Schools', path: '/schools' });
+  }
+  if (user && user.role === 'student') {
+    navItems.push({ label: 'My Exams', path: '/my-exams' });
+  }
 
   if (!user) {
     navItems.push(
@@ -216,6 +229,12 @@ function Navbar() {
                        <Link to="/waec" style={navStyles.navLink}>WAEC Practice</Link>
             <Link to="/community" style={navStyles.navLink}>Community</Link>
             <Link to="/oyekola-toheeb" style={navStyles.navLink}>Our Founder</Link>
+            {user && (
+              <Link to="/schools" style={navStyles.navLink}>Schools</Link>
+            )}
+            {user && user.role === 'student' && (
+              <Link to="/my-exams" style={navStyles.navLink}>My Exams</Link>
+            )}
             {user && user.role === 'student' && (
               <>
                 <Link to="/dashboard" style={navStyles.navLink}>Dashboard</Link>
@@ -386,6 +405,36 @@ function App() {
     <SetTheoryExplorer />
   </ProtectedRoute>
 } />
+        <Route path="/schools" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <Schools />
+          </ProtectedRoute>
+        } />
+        <Route path="/schools/:schoolId/questions" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <QuestionBank />
+          </ProtectedRoute>
+        } />
+        <Route path="/schools/:schoolId/exams" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <SchoolExams />
+          </ProtectedRoute>
+        } />
+        <Route path="/schools/:schoolId/members" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <SchoolMembers />
+          </ProtectedRoute>
+        } />
+        <Route path="/my-exams" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <SchoolExamsStudent />
+          </ProtectedRoute>
+        } />
+        <Route path="/schools/:schoolId/exams/:examId/results" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <SchoolResults />
+          </ProtectedRoute>
+        } />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Routes>
