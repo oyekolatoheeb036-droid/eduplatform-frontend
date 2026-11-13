@@ -113,8 +113,9 @@ function QuestionBank() {
     }
   };
 
-  const cardStyle = { borderRadius: '18px', padding: '24px', border: '1px solid #f0f0f0', boxShadow: '0 2px 12px rgba(0,0,0,0.06)', marginBottom: '24px' };
-  const primaryBtn = { backgroundColor: '#1a237e', color: '#fff', borderRadius: '10px', padding: '10px 24px', fontWeight: '700', textTransform: 'none', ...bodyFont, '&:hover': { backgroundColor: '#283593' }, '&.Mui-disabled': { backgroundColor: '#c5cae9', color: '#fff' } };
+  const cardStyle = { borderRadius: '20px', padding: '26px', marginBottom: '26px', border: '1px solid #E4E7F2', borderTop: '4px solid #ff6f00', background: '#fff', boxShadow: '0 1px 2px rgba(26,35,126,0.06), 0 6px 16px rgba(26,35,126,0.08), 0 16px 32px rgba(26,35,126,0.06)', transition: 'transform 0.25s ease, box-shadow 0.25s ease', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 2px 4px rgba(26,35,126,0.08), 0 12px 24px rgba(26,35,126,0.12), 0 24px 48px rgba(26,35,126,0.10)' } };
+  const primaryBtn = { backgroundColor: '#ff6f00', color: '#fff', borderRadius: '12px', padding: '10px 26px', fontWeight: '700', textTransform: 'none', boxShadow: '0 4px 0 #B45309, 0 8px 16px rgba(255,111,0,0.35)', transition: 'transform 0.15s ease, box-shadow 0.15s ease', ...bodyFont, '&:hover': { backgroundColor: '#F59E0B', transform: 'translateY(-2px)' }, '&:active': { transform: 'translateY(3px)', boxShadow: '0 1px 0 #B45309' }, '&.Mui-disabled': { backgroundColor: '#E4E7F2', color: '#9aa0b8', boxShadow: 'none' } };
+  const outlineBtn = { textTransform: 'none', fontWeight: 600, borderRadius: '10px', color: '#1a237e', borderColor: '#1a237e', '&:hover': { backgroundColor: '#1a237e', color: '#fff', borderColor: '#1a237e' } };
   const heading = { fontWeight: '800', fontSize: '20px', marginBottom: '12px', ...fontStyle };
 
   const optionList = (opts, correct) => LETTERS.map(l => (
@@ -124,11 +125,14 @@ function QuestionBank() {
   ));
 
   return (
-    <Box style={{ background: '#fafafa', minHeight: '100vh', padding: isMobile ? '36px 20px' : '50px 80px', ...bodyFont }}>
-      <Button onClick={() => navigate('/schools')} style={{ textTransform: 'none', color: '#1a237e', marginBottom: '8px' }}>Back to schools</Button>
-      <Typography style={{ fontWeight: '800', color: '#0a0a0a', fontSize: isMobile ? '30px' : '38px', marginBottom: '24px', ...fontStyle }}>
-        Question Bank
-      </Typography>
+    <Box style={{ background: '#F4F6FC', minHeight: '100vh', padding: isMobile ? '36px 20px' : '50px 80px', ...bodyFont }}>
+      <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: '24px', mb: 3.5, p: isMobile ? '24px 20px' : '36px 44px', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a237e 55%, #1E2A78 100%)', boxShadow: '0 4px 8px rgba(10,10,10,0.15), 0 16px 32px rgba(26,35,126,0.25), 0 32px 64px rgba(26,35,126,0.18)' }}>
+        <Box sx={{ position: 'absolute', right: '-30px', top: '-40px', width: '200px', height: '230px', background: '#ff6f00', opacity: 0.92, clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} />
+        <Box sx={{ position: 'absolute', right: '130px', bottom: '-50px', width: '110px', height: '126px', background: 'rgba(255,255,255,0.10)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} />
+      <Button size="small" onClick={() => navigate('/schools')} sx={{ position: 'relative', textTransform: 'none', color: '#E4E7F2', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '10px', px: 1.75, mb: 1.5, ...bodyFont, '&:hover': { color: '#fff', background: 'rgba(255,255,255,0.12)' } }}>← Back to schools</Button>
+        <Typography sx={{ position: 'relative', color: '#fff', fontWeight: 800, fontSize: isMobile ? '32px' : '42px', lineHeight: 1.1, ...fontStyle }}>Question Bank</Typography>
+        <Typography sx={{ position: 'relative', color: '#E4E7F2', fontSize: isMobile ? '14px' : '16px', mt: 1.25, ...bodyFont }}>Write, edit and organise this school's own exam questions.</Typography>
+      </Box>
 
       {message && (
         <Alert severity={messageType} style={{ marginBottom: '24px', borderRadius: '10px' }} onClose={() => setMessage('')}>
@@ -136,7 +140,7 @@ function QuestionBank() {
         </Alert>
       )}
 
-      <Card elevation={0} style={cardStyle}>
+      <Card elevation={0} sx={cardStyle}>
         <Typography style={heading}>{editingId ? `Edit question ${editingId}` : 'New question'}</Typography>
         <Typography variant="body2" style={{ color: '#999', marginBottom: '16px' }}>
           Write math between dollar signs, for example $x^2 + 3x - 4 = 0$ or $\frac{'{a}{b}'}$.
@@ -193,7 +197,7 @@ function QuestionBank() {
       {questions.length === 0 ? (
         <Typography variant="body2" style={{ color: '#999' }}>No questions yet.</Typography>
       ) : questions.map(q => (
-        <Card key={q.id} elevation={0} style={cardStyle}>
+        <Card key={q.id} elevation={0} sx={cardStyle}>
           <Box style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
             <Chip label={`#${q.id}`} size="small" />
             {q.topic && <Chip label={q.topic} size="small" style={{ backgroundColor: '#e8eaf6', color: '#1a237e', fontWeight: '700' }} />}
@@ -207,7 +211,7 @@ function QuestionBank() {
             <Box style={{ marginTop: '8px', color: '#666', fontSize: '14px' }}>Explanation: <MathText>{q.explanation}</MathText></Box>
           )}
           <Box style={{ display: 'flex', gap: '8px', marginTop: '14px' }}>
-            <Button variant="outlined" disabled={q.in_use} onClick={() => startEdit(q)} style={{ textTransform: 'none', borderRadius: '10px' }}>Edit</Button>
+            <Button variant="outlined" disabled={q.in_use} onClick={() => startEdit(q)} sx={outlineBtn}>Edit</Button>
             <Button variant="outlined" color="error" disabled={q.in_use} onClick={() => handleDelete(q)} style={{ textTransform: 'none', borderRadius: '10px' }}>Delete</Button>
           </Box>
         </Card>
