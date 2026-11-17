@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, Checkbox, Chip, FormControlLabel, MenuItem, TextField, Typography, useMediaQuery } from '@mui/material';
 import { API } from '../config';
 
-const EMPTY = { title: '', duration: '60', opens: '', closes: '', shuffle: true, show: 'after_submit', attempts: '1' };
+const EMPTY = { title: '', duration: '60', opens: '', closes: '', shuffle: true, show: 'after_submit', attempts: '1', lockOn: false, leaves: '3', grace: '10' };
 const primaryBtn = { backgroundColor: '#ff6f00', color: '#fff', borderRadius: '12px', px: 3, textTransform: 'none', fontWeight: 700, boxShadow: '0 4px 0 #B45309, 0 8px 16px rgba(255,111,0,0.35)', transition: 'transform 0.15s ease, box-shadow 0.15s ease', '&:hover': { backgroundColor: '#F59E0B', transform: 'translateY(-2px)' }, '&:active': { transform: 'translateY(3px)', boxShadow: '0 1px 0 #B45309' }, '&.Mui-disabled': { backgroundColor: '#E4E7F2', color: '#9aa0b8', boxShadow: 'none' } };
 const cardStyle = { borderRadius: '20px', padding: '24px', marginBottom: '22px', border: '1px solid #E4E7F2', borderTop: '4px solid #ff6f00', background: '#fff', boxShadow: '0 1px 2px rgba(26,35,126,0.06), 0 6px 16px rgba(26,35,126,0.08), 0 16px 32px rgba(26,35,126,0.06)', transition: 'transform 0.25s ease, box-shadow 0.25s ease', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 2px 4px rgba(26,35,126,0.08), 0 12px 24px rgba(26,35,126,0.12), 0 24px 48px rgba(26,35,126,0.10)' } };
 const outlineBtn = { textTransform: 'none', fontWeight: 600, borderRadius: '10px', color: '#1a237e', borderColor: '#1a237e', '&:hover': { backgroundColor: '#1a237e', color: '#fff', borderColor: '#1a237e' } };
@@ -66,6 +66,9 @@ function SchoolExams() {
       shuffle: form.shuffle,
       show_answers: form.show,
       max_attempts: Number(form.attempts),
+      lock_enabled: form.lockOn,
+      max_leaves: Number(form.leaves),
+      leave_grace_seconds: Number(form.grace),
       waec_picks,
       school_question_ids: ids
     }, auth())
@@ -120,6 +123,15 @@ function SchoolExams() {
         </Box>
         <FormControlLabel control={<Checkbox checked={form.shuffle} onChange={e => setField('shuffle', e.target.checked)} />} label="Shuffle questions for each student" />
 
+        <Box sx={{ mt: 1, p: 1.5, border: '1px solid #E4E7F2', borderRadius: '12px', background: '#F9FAFE' }}>
+          <FormControlLabel control={<Checkbox checked={form.lockOn} onChange={e => setField('lockOn', e.target.checked)} />} label="Lock the exam (log and limit students leaving the exam page)" />
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 1 }}>
+            <TextField label="Leaves allowed (1 to 10)" type="number" size="small" disabled={!form.lockOn} value={form.leaves} onChange={e => setField('leaves', e.target.value)} sx={{ width: 200 }} />
+            <TextField label="Grace seconds (0 to 60)" type="number" size="small" disabled={!form.lockOn} value={form.grace} onChange={e => setField('grace', e.target.value)} sx={{ width: 200 }} />
+          </Box>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>When a student reaches the number of leaves allowed, the exam is submitted automatically. A leave shorter than the grace seconds is not counted. Copy, paste and right-click are blocked and logged.</Typography>
+        </Box>
+
         <Typography sx={{ ...fontStyle, fontWeight: 700, mt: 2, mb: 1 }}>WAEC questions (drawn at random)</Typography>
         {avail.waec_topics.length === 0 && <Typography variant="body2" color="text.secondary">No WAEC topics found.</Typography>}
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
@@ -154,6 +166,7 @@ function SchoolExams() {
           <Typography variant="body2">Opens: {when(e.opens_at)}</Typography>
           <Typography variant="body2">Closes: {when(e.closes_at)}</Typography>
           <Typography variant="body2">{e.duration_minutes} min, {e.question_count} questions, {e.attempt_count} attempts</Typography>
+          <Typography variant="body2">{e.lock_enabled ? 'Lock on: ' + e.max_leaves + ' leaves allowed, ' + e.leave_grace_seconds + 's grace' : 'Lock off'}</Typography>
           <Box sx={{ display: 'flex', gap: 1, mt: 1.5 }}>
             <Button size="small" variant="outlined" onClick={() => navigate(`/schools/${schoolId}/exams/${e.id}/results`)} sx={outlineBtn}>Results</Button>
             <Button size="small" variant="outlined" onClick={() => setPublished(e, !e.published)} sx={outlineBtn}>{e.published ? 'Unpublish' : 'Publish'}</Button>
