@@ -38,6 +38,16 @@ function SchoolExamsStudent() {
   const finishingRef = useRef(false);
   const warnedRef = useRef(false);
   const [showWarn, setShowWarn] = useState(false);
+  const pendingRef = useRef({});
+  const flushingRef = useRef(null);
+  const [pendingCount, setPendingCount] = useState(0);
+  const lock = !!(attempt && attempt.exam && attempt.exam.lock_enabled);
+  const eventsRef = useRef([]);
+  const sendingEventsRef = useRef(false);
+  const awayRef = useRef(null);
+  const eventSeqRef = useRef(0);
+  const [leavesUsed, setLeavesUsed] = useState(0);
+  const [leaveNote, setLeaveNote] = useState('');
 
   const show = (type, text) => { setMessageType(type); setMessage(text); };
 
@@ -62,7 +72,13 @@ function SchoolExamsStudent() {
   const openAttempt = (data) => {
     finishingRef.current = false;
     warnedRef.current = false;
+    pendingRef.current = {};
+    setPendingCount(0);
     setShowWarn(false);
+    setLeavesUsed(data.exam && data.exam.leaves_used ? data.exam.leaves_used : 0);
+    setLeaveNote('');
+    eventsRef.current = [];
+    awayRef.current = null;
     deadlineRef.current = Date.now() + data.seconds_left * 1000;
     setAttempt(data);
     setAnswers(data.answers || {});
@@ -91,7 +107,7 @@ function SchoolExamsStudent() {
     finishingRef.current = true;
     const id = attempt.attempt.id;
     setBusy(true);
-    axios.post(`${API}/api/school-attempts/${id}/submit`, {}, auth())
+    flushAnswers().then(() => axios.post(`${API}/api/school-attempts/${id}/submit`, {}, auth()))
       .then(() => loadResult(id))
       .catch(err => {
         const status = err.response?.status;
@@ -116,16 +132,173 @@ function SchoolExamsStudent() {
     // eslint-disable-next-line
   }, [view, attempt]);
 
-  const choose = (q, opt) => {
-    const previous = answers[q.exam_question_id];
-    setAnswers(prev => ({ ...prev, [q.exam_question_id]: opt }));
-    axios.put(`${API}/api/school-attempts/${attempt.attempt.id}/answers`, { exam_question_id: q.exam_question_id, chosen_option: opt }, auth())
-      .catch(err => {
-        if (err.response?.status === 400 && /Time is up/.test(errText(err))) { loadResult(attempt.attempt.id); return; }
-        setAnswers(prev => ({ ...prev, [q.exam_question_id]: previous }));
-        show('error', 'Answer not saved: ' + errText(err));
-      });
+  // Answers waiting to be saved. A failed save never wipes the answer: it stays on screen and is retried.
+  const flushAnswers = () => {
+    if (flushingRef.current) return flushingRef.current;
+    if (!attempt) return Promise.resolve();
+    const attemptId = attempt.attempt.id;
+    const p = (async () => {
+      for (;;) {
+        const qid = Object.keys(pendingRef.current)[0];
+        if (!qid) break;
+        const { opt, previous } = pendingRef.current[qid];
+        try {
+          await axios.put(`${API}/api/school-attempts/${attemptId}/answers`, { exam_question_id: Number(qid), chosen_option: opt }, auth());
+          if (pendingRef.current[qid] && pendingRef.current[qid].opt === opt) delete pendingRef.current[qid];
+        } catch (err) {
+          const st = err.response && err.response.status;
+          if (st === 400 && /Time is up/.test(errText(err))) { pendingRef.current = {}; loadResult(attemptId); return; }
+          if (!st || st >= 500 || st === 429 || st === 408) break; // no network or server trouble: keep and retry later
+          delete pendingRef.current[qid];
+          setAnswers(prev => ({ ...prev, [Number(qid)]: previous }));
+          show('error', 'Answer not saved: ' + errText(err));
+        }
+      }
+    })().finally(() => { flushingRef.current = null; setPendingCount(Object.keys(pendingRef.current).length); });
+    flushingRef.current = p;
+    return p;
   };
+
+  useEffect(() => {
+    if (view !== 'attempt') return undefined;
+    const t = setInterval(() => { if (Object.keys(pendingRef.current).length) flushAnswers(); }, 4000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line
+  }, [view, attempt]);
+
+  const choose = (q, opt) => {
+    const qid = q.exam_question_id;
+    const waiting = pendingRef.current[qid];
+    pendingRef.current[qid] = { opt, previous: waiting ? waiting.previous : answers[qid] };
+    setAnswers(prev => ({ ...prev, [qid]: opt }));
+    setPendingCount(Object.keys(pendingRef.current).length);
+    flushAnswers();
+  };
+
+  // ---------- Exam lock: events and leave tracking ----------
+  const queueEvent = (ev) => {
+    if (!lock) return;
+    eventSeqRef.current += 1;
+    eventsRef.current.push({
+      client_event_id: 'e' + Date.now().toString(36) + eventSeqRef.current.toString(36),
+      client_at: new Date().toISOString(),
+      offline: typeof navigator !== 'undefined' && navigator.onLine === false,
+      ...ev
+    });
+  };
+
+  const flushEvents = async () => {
+    if (!lock || !attempt || sendingEventsRef.current || eventsRef.current.length === 0) return;
+    sendingEventsRef.current = true;
+    // Waiting answers must reach the server before any event, so an auto-submit can never beat an answer
+    await flushAnswers();
+    if (Object.keys(pendingRef.current).length > 0) { sendingEventsRef.current = false; return; }
+    const attemptId = attempt.attempt.id;
+    const batch = eventsRef.current.slice(0, 50);
+    try {
+      const res = await axios.post(`${API}/api/school-attempts/${attemptId}/events`, { events: batch }, auth());
+      eventsRef.current = eventsRef.current.slice(batch.length);
+      const d = res.data || {};
+      if (typeof d.leaves_used === 'number') setLeavesUsed(d.leaves_used);
+      if (d.auto_submitted) {
+        eventsRef.current = [];
+        finishingRef.current = true;
+        show('error', 'You left the exam too many times, so it was submitted automatically.');
+        loadResult(attemptId);
+      }
+    } catch (err) {
+      const st = err.response && err.response.status;
+      if (st === 409) {
+        eventsRef.current = [];
+        finishingRef.current = true;
+        loadResult(attemptId);
+      } else if (st && st >= 400 && st < 500 && st !== 408 && st !== 429) {
+        eventsRef.current = eventsRef.current.slice(batch.length);
+      }
+    } finally {
+      sendingEventsRef.current = false;
+    }
+  };
+
+  useEffect(() => {
+    if (view !== 'attempt' || !lock) return undefined;
+    const begin = (type) => {
+      if (!awayRef.current) awayRef.current = { start: Date.now(), type, marked: false };
+      else if (type === 'tab_hidden') awayRef.current.type = 'tab_hidden';
+    };
+    const end = () => {
+      const a = awayRef.current;
+      if (!a) return;
+      awayRef.current = null;
+      const secs = Math.max(0, Math.round((Date.now() - a.start) / 1000));
+      queueEvent({ event_type: a.type, duration_seconds: secs });
+      const grace = attempt.exam.leave_grace_seconds;
+      setLeaveNote(secs >= grace
+        ? 'You left the exam page for ' + secs + ' seconds. This counted as a leave.'
+        : 'You left the exam page for ' + secs + ' seconds. This was not counted.');
+      flushEvents();
+    };
+    const onVisibility = () => { if (document.hidden) begin('tab_hidden'); else end(); };
+    const onBlur = () => begin('window_blur');
+    const onFocus = () => { if (!document.hidden) end(); };
+    const tick = setInterval(() => {
+      const a = awayRef.current;
+      if (a && !a.marked && Date.now() - a.start >= 30000) {
+        a.marked = true;
+        queueEvent({ event_type: 'inactive', duration_seconds: 30, note: 'still away after 30 seconds' });
+      }
+      if (eventsRef.current.length > 0) flushEvents();
+    }, 5000);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('online', flushEvents);
+    return () => {
+      clearInterval(tick);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('online', flushEvents);
+    };
+    // eslint-disable-next-line
+  }, [view, attempt, lock]);
+
+  // ---------- Exam lock: blocked actions and network log ----------
+  useEffect(() => {
+    if (view !== 'attempt' || !lock) return undefined;
+    const last = {};
+    const log = (type) => {
+      const now = Date.now();
+      if (last[type] && now - last[type] < 2000) return;
+      last[type] = now;
+      queueEvent({ event_type: type });
+    };
+    const stop = (type) => (e) => { e.preventDefault(); log(type); };
+    const onCopy = stop('copy');
+    const onCut = stop('cut');
+    const onPaste = stop('paste');
+    const onMenu = stop('right_click');
+    const onSelect = (e) => e.preventDefault();
+    const onOffline = () => queueEvent({ event_type: 'network_lost' });
+    const onOnline = () => { queueEvent({ event_type: 'network_back' }); flushEvents(); };
+    document.addEventListener('copy', onCopy);
+    document.addEventListener('cut', onCut);
+    document.addEventListener('paste', onPaste);
+    document.addEventListener('contextmenu', onMenu);
+    document.addEventListener('selectstart', onSelect);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      document.removeEventListener('copy', onCopy);
+      document.removeEventListener('cut', onCut);
+      document.removeEventListener('paste', onPaste);
+      document.removeEventListener('contextmenu', onMenu);
+      document.removeEventListener('selectstart', onSelect);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+    // eslint-disable-next-line
+  }, [view, attempt, lock]);
 
   const confirmSubmit = () => {
     const total = attempt.questions.length;
@@ -150,7 +323,10 @@ function SchoolExamsStudent() {
         <Snackbar open={showWarn && left > 0} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
           <Alert severity="warning" variant="filled" onClose={() => setShowWarn(false)}>1 minute left. Your answers save as you click, and the exam submits automatically when the timer reaches 00:00.</Alert>
         </Snackbar>
+        {lock && <Alert severity={leavesUsed >= attempt.exam.max_leaves - 1 ? 'warning' : 'info'} sx={{ mb: 2 }}>Exam lock is on. Leaves used: {leavesUsed} of {attempt.exam.max_leaves}. Leaving this page for {attempt.exam.leave_grace_seconds} seconds or more counts as a leave. At the limit the exam is submitted automatically.</Alert>}
+        {leaveNote && <Alert severity="warning" onClose={() => setLeaveNote('')} sx={{ mb: 2 }}>{leaveNote}</Alert>}
         <Typography variant="body2" sx={{ mb: 2 }}>Answered {done} of {total}. Your choices save as you click.</Typography>
+        {pendingCount > 0 && <Typography variant="body2" sx={{ mb: 2, color: '#c62828', fontWeight: 600 }}>{pendingCount} answer(s) not saved yet. Retrying. Stay on this page.</Typography>}
         {attempt.questions.map((q, i) => (
           <Card key={q.exam_question_id} sx={cardStyle}>
             <Typography sx={{ ...fontStyle, fontWeight: 700, mb: 1 }}>Question {i + 1}</Typography>
