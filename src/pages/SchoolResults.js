@@ -73,6 +73,40 @@ function SchoolResults() {
             {attempt.status !== 'in_progress' && <Typography variant="h5" sx={{ ...fontStyle, fontWeight: 700, mt: 1 }}>{attempt.score} / {attempt.total}{attempt.percentage !== null ? ` (${attempt.percentage}%)` : ''}</Typography>}
           </Card>
         )}
+        {attempt && (attempt.speed || (attempt.events && attempt.events.length > 0)) && (
+          <Card sx={cardStyle}>
+            <Typography sx={{ ...fontStyle, fontWeight: 700, mb: 1 }}>Exam lock log</Typography>
+            <Typography variant="caption" sx={{ display: 'block', mb: 1, color: '#666' }}>This log is a hint for the teacher, not proof.</Typography>
+            {attempt.speed && attempt.speed.answered > 0 && (
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                Answer speed: {attempt.speed.answered} answered, about {attempt.speed.avg_seconds ?? '-'} seconds each.{' '}
+                {attempt.speed.flag && <Chip size="small" color="warning" label="Very fast answers" />}
+              </Typography>
+            )}
+            {(!attempt.events || attempt.events.length === 0) ? (
+              <Typography variant="body2">No lock events were recorded for this attempt.</Typography>
+            ) : (
+              <Box sx={{ overflowX: 'auto' }}>
+                <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+                  <thead>
+                    <tr><th style={cell}>Time</th><th style={cell}>Event</th><th style={cell}>Seconds</th><th style={cell}>Counted</th><th style={cell}>Note</th></tr>
+                  </thead>
+                  <tbody>
+                    {attempt.events.map((e, i) => (
+                      <tr key={i}>
+                        <td style={cell}>{when(e.client_at || e.received_at)}</td>
+                        <td style={cell}>{({ tab_hidden: 'Left the tab', window_blur: 'Left the window', fullscreen_exit: 'Left fullscreen', copy: 'Copy blocked', paste: 'Paste blocked', cut: 'Cut blocked', right_click: 'Right-click blocked', inactive: 'Away 30 s', network_lost: 'Network lost', network_back: 'Network back', auto_submit: 'Auto-submitted' })[e.event_type] || e.event_type}</td>
+                        <td style={cell}>{e.duration_seconds ?? '-'}</td>
+                        <td style={cell}>{e.counted ? <Chip size="small" label="Counted" color="error" /> : 'No'}</td>
+                        <td style={cell}>{e.note || (e.offline ? 'while offline' : '')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Box>
+            )}
+          </Card>
+        )}
         {attempt && detail.questions.map((q, i) => {
           const mine = chosen[q.exam_question_id];
           return (
