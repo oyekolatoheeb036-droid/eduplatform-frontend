@@ -100,7 +100,7 @@ function SchoolResults() {
                     {attempt.events.map((e, i) => (
                       <tr key={i}>
                         <td style={cell}>{when(e.client_at || e.received_at)}</td>
-                        <td style={cell}>{({ tab_hidden: 'Left the tab', window_blur: 'Left the window', fullscreen_exit: 'Left fullscreen', copy: 'Copy blocked', paste: 'Paste blocked', cut: 'Cut blocked', right_click: 'Right-click blocked', inactive: 'Away 30 s', network_lost: 'Network lost', network_back: 'Network back', auto_submit: 'Auto-submitted' })[e.event_type] || e.event_type}</td>
+                        <td style={cell}>{({ tab_hidden: 'Left the tab', window_blur: 'Left the window', fullscreen_exit: 'Left fullscreen', copy: 'Copy blocked', paste: 'Paste blocked', cut: 'Cut blocked', right_click: 'Right-click blocked', inactive: (e.note && e.note.indexOf('no activity') === 0) ? 'No activity 3 min' : 'Away 30 s', network_lost: 'Network lost', network_back: 'Network back', auto_submit: 'Auto-submitted' })[e.event_type] || e.event_type}</td>
                         <td style={cell}>{e.duration_seconds ?? '-'}</td>
                         <td style={cell}>{e.counted ? <Chip size="small" label="Counted" color="error" /> : 'No'}</td>
                         <td style={cell}>{e.note || (e.offline ? 'while offline' : '')}</td>
