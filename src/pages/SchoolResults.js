@@ -8,6 +8,10 @@ import MathText from '../components/MathText';
 const primaryBtn = { backgroundColor: '#ff6f00', color: '#fff', borderRadius: '12px', px: 3, textTransform: 'none', fontWeight: 700, boxShadow: '0 4px 0 #B45309, 0 8px 16px rgba(255,111,0,0.35)', transition: 'transform 0.15s ease, box-shadow 0.15s ease', '&:hover': { backgroundColor: '#F59E0B', transform: 'translateY(-2px)' }, '&:active': { transform: 'translateY(3px)', boxShadow: '0 1px 0 #B45309' }, '&.Mui-disabled': { backgroundColor: '#E4E7F2', color: '#9aa0b8', boxShadow: 'none' } };
 const cardStyle = { borderRadius: '20px', padding: '24px', marginBottom: '22px', border: '1px solid #E4E7F2', borderTop: '4px solid #ff6f00', background: '#fff', boxShadow: '0 1px 2px rgba(26,35,126,0.06), 0 6px 16px rgba(26,35,126,0.08), 0 16px 32px rgba(26,35,126,0.06)' };
 const cell = { padding: '8px 10px', borderBottom: '1px solid #eee', textAlign: 'left', fontSize: 14, whiteSpace: 'nowrap' };
+const cellTight = { padding: '8px 6px', borderBottom: '1px solid #eee', textAlign: 'left', fontSize: 13, whiteSpace: 'normal', wordBreak: 'normal', overflowWrap: 'normal', verticalAlign: 'middle' };
+const cellKeep = { ...cellTight, whiteSpace: 'nowrap' };
+const cellEmail = { ...cellTight, overflowWrap: 'normal' };
+const cellMid = { ...cellTight, whiteSpace: 'nowrap', textAlign: 'center' };
 
 const optList = (o) => {
   if (Array.isArray(o)) return o.map((t, i) => [String.fromCharCode(65 + i), t]);
@@ -56,7 +60,7 @@ function SchoolResults() {
     if (attempt) attempt.answers.forEach(a => { chosen[a.exam_question_id] = a.chosen_option; correct[a.exam_question_id] = a.is_correct; });
     return (
       <Box sx={wrap}>
-        <Button size="small" onClick={() => setDetail(null)} sx={{ textTransform: 'none', color: '#1a237e' }}>Back to results</Button>
+        <Button size="small" onClick={() => setDetail(null)} sx={{ textTransform: 'none', color: '#1a237e', fontWeight: 700, mb: 1.5 }}>&larr; Back to results</Button>
         {hero(detail.student.name, 'Answers and exam lock log for this student.')}
         <Typography variant="body2" sx={{ mb: 2 }}>{detail.student.email} | {detail.exam.title}</Typography>
         {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
@@ -137,7 +141,7 @@ function SchoolResults() {
   // ---------- ALL STUDENTS ----------
   return (
     <Box sx={wrap}>
-      <Button size="small" onClick={() => navigate(`/schools/${schoolId}/exams`)} sx={{ textTransform: 'none', color: '#1a237e' }}>Back to exams</Button>
+      <Button size="small" onClick={() => navigate(`/schools/${schoolId}/exams`)} sx={{ textTransform: 'none', color: '#1a237e', fontWeight: 700, mb: 1.5 }}>&larr; Back to exams</Button>
       {hero('Results', 'See how each student did and review the exam lock log.')}
       {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
       {data && (
@@ -155,20 +159,20 @@ function SchoolResults() {
               <table style={{ borderCollapse: 'collapse', width: '100%' }}>
                 <thead>
                   <tr>
-                    <th style={cell}>Name</th><th style={cell}>Email</th><th style={cell}>Attempts</th>
-                    <th style={cell}>Latest</th><th style={cell}>Best score</th><th style={cell}>Submitted</th><th style={cell}>Leaves</th><th style={cell}>Blocked actions</th><th style={cell}>Auto-submitted</th><th style={cell}></th>
+                    <th style={cellTight}>Name</th><th style={cellTight}>Email</th><th style={cellMid}>Attempts</th>
+                    <th style={cellMid}>Latest</th><th style={cellMid}>Best score</th><th style={cellKeep}>Submitted</th><th style={cellMid}>Leaves</th><th style={cellMid}>Blocked actions</th><th style={cellMid}>Auto-submitted</th><th style={cellTight}></th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.students.map(s => (
                     <tr key={s.student_id}>
-                      <td style={cell}>{s.name}</td>
-                      <td style={cell}>{s.email}</td>
-                      <td style={cell}>{s.attempts_used} / {data.exam.max_attempts}</td>
-                      <td style={cell}>{s.latest_status ? <Chip size="small" label={s.latest_status} color={statusColor(s.latest_status)} /> : 'Not started'}</td>
-                      <td style={cell}>{s.best_score !== null && s.best_score !== undefined ? `${s.best_score} / ${s.best_total} (${s.best_percentage}%)` : '-'}</td>
-                      <td style={cell}>{when(s.latest_submitted_at)}</td><td style={cell}>{s.leaves_counted ?? '-'}</td><td style={cell}>{s.other_violations ?? '-'}</td><td style={cell}>{s.auto_submitted ? <Chip size="small" label="Yes" color="error" /> : 'No'}</td>
-                      <td style={cell}>{s.attempts_used > 0 && <Button size="small" sx={primaryBtn} onClick={() => openStudent(s.student_id)}>View</Button>}</td>
+                      <td style={cellTight}>{s.name}</td>
+                      <td style={cellEmail}>{String(s.email || '').split('@').map((p, i) => (i === 0 ? p : <React.Fragment key={i}><wbr />@{p}</React.Fragment>))}</td>
+                      <td style={cellMid}>{s.attempts_used} / {data.exam.max_attempts}</td>
+                      <td style={cellMid}>{s.latest_status ? <Chip size="small" label={s.latest_status} color={statusColor(s.latest_status)} /> : 'Not started'}</td>
+                      <td style={cellMid}>{s.best_score !== null && s.best_score !== undefined ? `${s.best_score} / ${s.best_total} (${s.best_percentage}%)` : '-'}</td>
+                      <td style={cellKeep}>{when(s.latest_submitted_at)}</td><td style={cellMid}>{s.leaves_counted ?? '-'}</td><td style={cellMid}>{s.other_violations ?? '-'}</td><td style={cellMid}>{s.auto_submitted ? <Chip size="small" label="Yes" color="error" /> : 'No'}</td>
+                      <td style={cellMid}>{s.attempts_used > 0 && <Button size="small" sx={primaryBtn} onClick={() => openStudent(s.student_id)}>View</Button>}</td>
                     </tr>
                   ))}
                 </tbody>
