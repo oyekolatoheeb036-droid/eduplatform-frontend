@@ -121,7 +121,7 @@ function SchoolResults() {
                 <thead>
                   <tr>
                     <th style={cell}>Name</th><th style={cell}>Email</th><th style={cell}>Attempts</th>
-                    <th style={cell}>Latest</th><th style={cell}>Best score</th><th style={cell}>Submitted</th><th style={cell}></th>
+                    <th style={cell}>Latest</th><th style={cell}>Best score</th><th style={cell}>Submitted</th><th style={cell}>Leaves</th><th style={cell}>Blocked actions</th><th style={cell}>Auto-submitted</th><th style={cell}></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -132,7 +132,7 @@ function SchoolResults() {
                       <td style={cell}>{s.attempts_used} / {data.exam.max_attempts}</td>
                       <td style={cell}>{s.latest_status ? <Chip size="small" label={s.latest_status} color={statusColor(s.latest_status)} /> : 'Not started'}</td>
                       <td style={cell}>{s.best_score !== null && s.best_score !== undefined ? `${s.best_score} / ${s.best_total} (${s.best_percentage}%)` : '-'}</td>
-                      <td style={cell}>{when(s.latest_submitted_at)}</td>
+                      <td style={cell}>{when(s.latest_submitted_at)}</td><td style={cell}>{s.leaves_counted ?? '-'}</td><td style={cell}>{s.other_violations ?? '-'}</td><td style={cell}>{s.auto_submitted ? <Chip size="small" label="Yes" color="error" /> : 'No'}</td>
                       <td style={cell}>{s.attempts_used > 0 && <Button size="small" variant="outlined" sx={{ textTransform: 'none' }} onClick={() => openStudent(s.student_id)}>View</Button>}</td>
                     </tr>
                   ))}
