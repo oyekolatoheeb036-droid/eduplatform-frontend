@@ -263,6 +263,35 @@ function SchoolExamsStudent() {
     // eslint-disable-next-line
   }, [view, attempt, lock]);
 
+  // ---------- Exam lock: no activity for 3 minutes (log only, never counts) ----------
+  useEffect(() => {
+    if (view !== 'attempt' || !lock) return undefined;
+    const LIMIT = 180000;
+    let last = Date.now();
+    let marked = false;
+    const touch = () => { last = Date.now(); marked = false; };
+    const names = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'wheel'];
+    names.forEach(n => document.addEventListener(n, touch, true));
+    window.addEventListener('scroll', touch, true);
+    window.addEventListener('focus', touch);
+    document.addEventListener('visibilitychange', touch);
+    const t = setInterval(() => {
+      if (document.hidden || awayRef.current || marked) return;
+      if (Date.now() - last >= LIMIT) {
+        marked = true;
+        queueEvent({ event_type: 'inactive', duration_seconds: Math.round(LIMIT / 1000), note: 'no activity for 3 minutes' });
+      }
+    }, 5000);
+    return () => {
+      clearInterval(t);
+      names.forEach(n => document.removeEventListener(n, touch, true));
+      window.removeEventListener('scroll', touch, true);
+      window.removeEventListener('focus', touch);
+      document.removeEventListener('visibilitychange', touch);
+    };
+    // eslint-disable-next-line
+  }, [view, attempt, lock]);
+
   // ---------- Exam lock: blocked actions and network log ----------
   useEffect(() => {
     if (view !== 'attempt' || !lock) return undefined;
