@@ -5,8 +5,8 @@ import { Alert, Box, Button, Card, Chip, Typography, useMediaQuery } from '@mui/
 import { API } from '../config';
 import MathText from '../components/MathText';
 
-const primaryBtn = { backgroundColor: '#1a237e', color: '#fff', textTransform: 'none', fontWeight: 600, '&:hover': { backgroundColor: '#283593' } };
-const cardStyle = { borderRadius: '18px', padding: '20px', marginBottom: '16px' };
+const primaryBtn = { backgroundColor: '#ff6f00', color: '#fff', borderRadius: '12px', px: 3, textTransform: 'none', fontWeight: 700, boxShadow: '0 4px 0 #B45309, 0 8px 16px rgba(255,111,0,0.35)', transition: 'transform 0.15s ease, box-shadow 0.15s ease', '&:hover': { backgroundColor: '#F59E0B', transform: 'translateY(-2px)' }, '&:active': { transform: 'translateY(3px)', boxShadow: '0 1px 0 #B45309' }, '&.Mui-disabled': { backgroundColor: '#E4E7F2', color: '#9aa0b8', boxShadow: 'none' } };
+const cardStyle = { borderRadius: '20px', padding: '24px', marginBottom: '22px', border: '1px solid #E4E7F2', borderTop: '4px solid #ff6f00', background: '#fff', boxShadow: '0 1px 2px rgba(26,35,126,0.06), 0 6px 16px rgba(26,35,126,0.08), 0 16px 32px rgba(26,35,126,0.06)' };
 const cell = { padding: '8px 10px', borderBottom: '1px solid #eee', textAlign: 'left', fontSize: 14, whiteSpace: 'nowrap' };
 
 const optList = (o) => {
@@ -46,6 +46,7 @@ function SchoolResults() {
   };
 
   const wrap = { maxWidth: 1000, margin: '0 auto', padding: isMobile ? '16px' : '32px', background: '#fafafa', minHeight: '100vh', ...bodyFont };
+  const hero = (title, sub) => (<Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: '24px', mb: 3.5, p: isMobile ? '24px 20px' : '36px 44px', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a237e 55%, #1E2A78 100%)', boxShadow: '0 4px 8px rgba(10,10,10,0.15), 0 16px 32px rgba(26,35,126,0.25), 0 32px 64px rgba(26,35,126,0.18)' }}><Box sx={{ position: 'absolute', right: '-30px', top: '-40px', width: '200px', height: '230px', background: '#ff6f00', opacity: 0.92, clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} /><Box sx={{ position: 'absolute', right: '130px', bottom: '-50px', width: '110px', height: '126px', background: 'rgba(255,255,255,0.10)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} /><Typography sx={{ position: 'relative', color: '#fff', fontWeight: 800, fontSize: isMobile ? '32px' : '42px', lineHeight: 1.1, ...fontStyle }}>{title}</Typography><Typography sx={{ position: 'relative', color: '#E4E7F2', fontSize: isMobile ? '14px' : '16px', mt: 1.25, ...bodyFont }}>{sub}</Typography></Box>);
 
   // ---------- ONE STUDENT ----------
   if (detail) {
@@ -56,7 +57,7 @@ function SchoolResults() {
     return (
       <Box sx={wrap}>
         <Button size="small" onClick={() => setDetail(null)} sx={{ textTransform: 'none', color: '#1a237e' }}>Back to results</Button>
-        <Typography variant="h4" sx={{ ...fontStyle, fontWeight: 700, color: '#1a237e', margin: '8px 0 4px' }}>{detail.student.name}</Typography>
+        {hero(detail.student.name, 'Answers and exam lock log for this student.')}
         <Typography variant="body2" sx={{ mb: 2 }}>{detail.student.email} | {detail.exam.title}</Typography>
         {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
         {detail.attempts.length === 0 && <Typography variant="body2">This student has not started this exam.</Typography>}
@@ -137,7 +138,7 @@ function SchoolResults() {
   return (
     <Box sx={wrap}>
       <Button size="small" onClick={() => navigate(`/schools/${schoolId}/exams`)} sx={{ textTransform: 'none', color: '#1a237e' }}>Back to exams</Button>
-      <Typography variant="h4" sx={{ ...fontStyle, fontWeight: 700, color: '#1a237e', margin: '8px 0 16px' }}>Results</Typography>
+      {hero('Results', 'See how each student did and review the exam lock log.')}
       {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
       {data && (
         <>
@@ -167,7 +168,7 @@ function SchoolResults() {
                       <td style={cell}>{s.latest_status ? <Chip size="small" label={s.latest_status} color={statusColor(s.latest_status)} /> : 'Not started'}</td>
                       <td style={cell}>{s.best_score !== null && s.best_score !== undefined ? `${s.best_score} / ${s.best_total} (${s.best_percentage}%)` : '-'}</td>
                       <td style={cell}>{when(s.latest_submitted_at)}</td><td style={cell}>{s.leaves_counted ?? '-'}</td><td style={cell}>{s.other_violations ?? '-'}</td><td style={cell}>{s.auto_submitted ? <Chip size="small" label="Yes" color="error" /> : 'No'}</td>
-                      <td style={cell}>{s.attempts_used > 0 && <Button size="small" variant="outlined" sx={{ textTransform: 'none' }} onClick={() => openStudent(s.student_id)}>View</Button>}</td>
+                      <td style={cell}>{s.attempts_used > 0 && <Button size="small" sx={primaryBtn} onClick={() => openStudent(s.student_id)}>View</Button>}</td>
                     </tr>
                   ))}
                 </tbody>
