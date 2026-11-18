@@ -97,7 +97,8 @@ function SchoolResults() {
                     <tr><th style={cell}>Time</th><th style={cell}>Event</th><th style={cell}>Seconds</th><th style={cell}>Counted</th><th style={cell}>Note</th></tr>
                   </thead>
                   <tbody>
-                    {attempt.events.map((e, i) => (
+                    {(() => { const n = attempt.events.filter(e => (e.event_type === 'tab_hidden' || e.event_type === 'window_blur' || e.event_type === 'fullscreen_exit') && !e.counted && !(e.duration_seconds > 0)).length; return n > 0 ? (<tr><td style={cell} colSpan={5}><i>{n} very short leave{n === 1 ? '' : 's'} (under 1 second, not counted) hidden</i></td></tr>) : null; })()}
+                    {attempt.events.filter(e => !((e.event_type === 'tab_hidden' || e.event_type === 'window_blur' || e.event_type === 'fullscreen_exit') && !e.counted && !(e.duration_seconds > 0))).map((e, i) => (
                       <tr key={i}>
                         <td style={cell}>{when(e.client_at || e.received_at)}</td>
                         <td style={cell}>{({ tab_hidden: 'Left the tab', window_blur: 'Left the window', fullscreen_exit: 'Left fullscreen', copy: 'Copy blocked', paste: 'Paste blocked', cut: 'Cut blocked', right_click: 'Right-click blocked', inactive: (e.note && e.note.indexOf('no activity') === 0) ? 'No activity 3 min' : 'Away 30 s', network_lost: 'Network lost', network_back: 'Network back', auto_submit: 'Auto-submitted' })[e.event_type] || e.event_type}</td>
