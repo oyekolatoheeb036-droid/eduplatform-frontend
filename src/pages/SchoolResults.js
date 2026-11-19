@@ -13,6 +13,7 @@ const cellKeep = { ...cellTight, whiteSpace: 'nowrap' };
 const cellEmail = { ...cellTight, overflowWrap: 'normal' };
 const cellMid = { ...cellTight, whiteSpace: 'nowrap', textAlign: 'center' };
 
+const thLog = { ...cell, fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#5c6bc0', background: '#f5f6fc', borderBottom: '2px solid #e4e7f2' };
 const optList = (o) => {
   if (Array.isArray(o)) return o.map((t, i) => [String.fromCharCode(65 + i), t]);
   return Object.entries(o || {}).sort(([a], [b]) => a.localeCompare(b));
@@ -93,14 +94,14 @@ function SchoolResults() {
         </Box>
         {attempt && (
           <Card sx={cardStyle}>
-            <Typography variant="body2">Started: {when(attempt.started_at)}</Typography>
-            <Typography variant="body2">Submitted: {when(attempt.submitted_at)}</Typography>
+            <Typography variant="body2" sx={{ color: '#5f6368' }}>Started: {when(attempt.started_at)}</Typography>
+            <Typography variant="body2" sx={{ color: '#5f6368' }}>Submitted: {when(attempt.submitted_at)}</Typography>
             {attempt.status !== 'in_progress' && <Typography variant="h5" sx={{ ...fontStyle, fontWeight: 700, mt: 1 }}>{attempt.score} / {attempt.total}{attempt.percentage !== null ? ` (${attempt.percentage}%)` : ''}</Typography>}
           </Card>
         )}
         {attempt && (attempt.speed || (attempt.events && attempt.events.length > 0)) && (
           <Card sx={cardStyle}>
-            <Typography sx={{ ...fontStyle, fontWeight: 700, mb: 1 }}>Exam lock log</Typography>
+            <Typography sx={{ ...fontStyle, fontWeight: 700, fontSize: 18, color: '#1a237e', mb: 1 }}>Exam lock log</Typography>
             <Typography variant="caption" sx={{ display: 'block', mb: 1, color: '#666' }}>This log is a hint for the teacher, not proof.</Typography>
             {attempt.speed && attempt.speed.answered > 0 && (
               <Typography variant="body2" sx={{ mb: 1 }}>
@@ -114,14 +115,14 @@ function SchoolResults() {
               <Box sx={{ overflowX: 'auto' }}>
                 <table style={{ borderCollapse: 'collapse', width: '100%' }}>
                   <thead>
-                    <tr><th style={cell}>Time</th><th style={cell}>Event</th><th style={cell}>Seconds</th><th style={cell}>Counted</th><th style={cell}>Note</th></tr>
+                    <tr><th style={thLog}>Time</th><th style={thLog}>Event</th><th style={thLog}>Seconds</th><th style={thLog}>Counted</th><th style={thLog}>Note</th></tr>
                   </thead>
                   <tbody>
                     {(() => { const n = attempt.events.filter(e => (e.event_type === 'tab_hidden' || e.event_type === 'window_blur' || e.event_type === 'fullscreen_exit') && !e.counted && !(e.duration_seconds > 0)).length; return n > 0 ? (<tr><td style={cell} colSpan={5}><i>{n} very short leave{n === 1 ? '' : 's'} (under 1 second, not counted) hidden</i></td></tr>) : null; })()}
                     {attempt.events.filter(e => !((e.event_type === 'tab_hidden' || e.event_type === 'window_blur' || e.event_type === 'fullscreen_exit') && !e.counted && !(e.duration_seconds > 0))).map((e, i) => (
                       <tr key={i}>
-                        <td style={cell}>{when(e.client_at || e.received_at)}</td>
-                        <td style={cell}>{({ tab_hidden: 'Left the tab', window_blur: 'Left the window', fullscreen_exit: 'Left fullscreen', copy: 'Copy blocked', paste: 'Paste blocked', cut: 'Cut blocked', right_click: 'Right-click blocked', inactive: (e.note && e.note.indexOf('no activity') === 0) ? 'No activity 3 min' : 'Away 30 s', network_lost: 'Network lost', network_back: 'Network back', auto_submit: 'Auto-submitted' })[e.event_type] || e.event_type}</td>
+                        <td style={{ ...cell, fontVariantNumeric: 'tabular-nums', color: '#3c4043' }}>{when(e.client_at || e.received_at)}</td>
+                        <td style={{ ...cell, ...fontStyle, fontWeight: 600 }}>{({ tab_hidden: 'Left the tab', window_blur: 'Left the window', fullscreen_exit: 'Left fullscreen', copy: 'Copy blocked', paste: 'Paste blocked', cut: 'Cut blocked', right_click: 'Right-click blocked', inactive: (e.note && e.note.indexOf('no activity') === 0) ? 'No activity 3 min' : 'Away 30 s', network_lost: 'Network lost', network_back: 'Network back', auto_submit: 'Auto-submitted' })[e.event_type] || e.event_type}</td>
                         <td style={cell}>{e.duration_seconds ?? '-'}</td>
                         <td style={cell}>{e.counted ? <Chip size="small" label="Counted" color="error" /> : 'No'}</td>
                         <td style={cell}>{e.note || (e.offline ? 'while offline' : '')}</td>
