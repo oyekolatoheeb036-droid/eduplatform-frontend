@@ -80,15 +80,15 @@ function SchoolResults() {
         <Typography variant="body2" sx={{ mb: 2 }}>{detail.student.email} | {detail.exam.title}</Typography>
         {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
         <Box sx={{ mb: 2 }}>
-          {confirmExtra !== detail.student.id && <Button size="small" variant="outlined" onClick={() => setConfirmExtra(detail.student.id)} sx={{ textTransform: 'none', fontWeight: 700 }}>Allow another attempt</Button>}
+          {confirmExtra !== detail.student.id && <Button size="small" sx={primaryBtn} onClick={() => setConfirmExtra(detail.student.id)}>+ Allow another attempt</Button>}
           {confirmExtra === detail.student.id && (<Alert severity="warning" action={<><Button color="inherit" size="small" onClick={grantExtra}>Yes</Button><Button color="inherit" size="small" onClick={() => setConfirmExtra(null)}>Cancel</Button></>}>Give {detail.student.name} one more attempt on {detail.exam.title}?</Alert>)}
           {info && info.id === detail.student.id && <Alert severity="success" onClose={() => setInfo(null)} sx={{ mt: 1 }}>{info.text}</Alert>}
         </Box>
         {detail.attempts.length === 0 && <Typography variant="body2">This student has not started this exam.</Typography>}
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
           {detail.attempts.map((a, i) => (
-            <Chip key={a.id} clickable label={`Attempt ${a.attempt_no}: ${a.status}${a.status !== 'in_progress' ? ' ' + a.score + '/' + a.total : ''}`}
-              color={i === attemptIdx ? 'primary' : 'default'} onClick={() => setAttemptIdx(i)} />
+            <Chip key={a.id} clickable label={`Attempt ${a.attempt_no} · ${a.status === 'in_progress' ? 'in progress' : a.score + '/' + a.total + (a.status === 'submitted' ? '' : ', ' + String(a.status).replace(/_/g, ' '))}`}
+              onClick={() => setAttemptIdx(i)} sx={{ fontWeight: 700, borderRadius: '10px', height: 34, ...(i === attemptIdx ? { background: '#1a237e', color: '#fff', '&:hover': { background: '#1a237e' } } : { background: '#fff', color: '#1a237e', border: '1px solid', borderColor: '#c5cae9', '&:hover': { background: '#eef0fb' } }) }} />
           ))}
         </Box>
         {attempt && (
