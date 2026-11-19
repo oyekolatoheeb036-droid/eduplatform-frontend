@@ -77,7 +77,7 @@ function SchoolResults() {
       <Box sx={wrap}>
         
         {hero(detail.student.name, 'Answers and exam lock log for this student.', <Button size="small" onClick={() => setDetail(null)} sx={{ position: 'relative', textTransform: 'none', color: '#E4E7F2', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '10px', px: 1.75, mb: 1.5, ...bodyFont, '&:hover': { color: '#fff', background: 'rgba(255,255,255,0.12)' } }}>&larr; Back to results</Button>)}
-        <Typography variant="body2" sx={{ mb: 2 }}>{detail.student.email} | {detail.exam.title}</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', mb: 2 }}><Chip label={detail.exam.title} sx={{ fontWeight: 700, borderRadius: '10px', background: '#e8eaf6', color: '#1a237e' }} /><Typography variant="body2" sx={{ color: '#5f6368', wordBreak: 'break-all' }}>{detail.student.email}</Typography></Box>
         {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
         <Box sx={{ mb: 2 }}>
           {confirmExtra !== detail.student.id && <Button size="small" sx={primaryBtn} onClick={() => setConfirmExtra(detail.student.id)}>+ Allow another attempt</Button>}
