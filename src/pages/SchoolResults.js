@@ -65,7 +65,7 @@ function SchoolResults() {
   };
 
   const wrap = { maxWidth: 1000, margin: '0 auto', padding: isMobile ? '16px' : '32px', background: '#fafafa', minHeight: '100vh', ...bodyFont };
-  const hero = (title, sub) => (<Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: '24px', mb: 3.5, p: isMobile ? '24px 20px' : '36px 44px', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a237e 55%, #1E2A78 100%)', boxShadow: '0 4px 8px rgba(10,10,10,0.15), 0 16px 32px rgba(26,35,126,0.25), 0 32px 64px rgba(26,35,126,0.18)' }}><Box sx={{ position: 'absolute', right: '-30px', top: '-40px', width: '200px', height: '230px', background: '#ff6f00', opacity: 0.92, clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} /><Box sx={{ position: 'absolute', right: '130px', bottom: '-50px', width: '110px', height: '126px', background: 'rgba(255,255,255,0.10)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} /><Typography sx={{ position: 'relative', color: '#fff', fontWeight: 800, fontSize: isMobile ? '32px' : '42px', lineHeight: 1.1, ...fontStyle }}>{title}</Typography><Typography sx={{ position: 'relative', color: '#E4E7F2', fontSize: isMobile ? '14px' : '16px', mt: 1.25, ...bodyFont }}>{sub}</Typography></Box>);
+  const hero = (title, sub, backPill) => (<Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: '24px', mb: 3.5, p: isMobile ? '24px 20px' : '36px 44px', background: 'linear-gradient(135deg, #0a0a0a 0%, #1a237e 55%, #1E2A78 100%)', boxShadow: '0 4px 8px rgba(10,10,10,0.15), 0 16px 32px rgba(26,35,126,0.25), 0 32px 64px rgba(26,35,126,0.18)' }}><Box sx={{ position: 'absolute', right: '-30px', top: '-40px', width: '200px', height: '230px', background: '#ff6f00', opacity: 0.92, clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} /><Box sx={{ position: 'absolute', right: '130px', bottom: '-50px', width: '110px', height: '126px', background: 'rgba(255,255,255,0.10)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: isMobile ? 'none' : 'block' }} />{backPill}<Typography sx={{ position: 'relative', color: '#fff', fontWeight: 800, fontSize: isMobile ? '32px' : '42px', lineHeight: 1.1, ...fontStyle }}>{title}</Typography><Typography sx={{ position: 'relative', color: '#E4E7F2', fontSize: isMobile ? '14px' : '16px', mt: 1.25, ...bodyFont }}>{sub}</Typography></Box>);
 
   // ---------- ONE STUDENT ----------
   if (detail) {
@@ -75,8 +75,8 @@ function SchoolResults() {
     if (attempt) attempt.answers.forEach(a => { chosen[a.exam_question_id] = a.chosen_option; correct[a.exam_question_id] = a.is_correct; });
     return (
       <Box sx={wrap}>
-        <Button size="small" onClick={() => setDetail(null)} sx={{ textTransform: 'none', color: '#1a237e', fontWeight: 700, mb: 1.5 }}>&larr; Back to results</Button>
-        {hero(detail.student.name, 'Answers and exam lock log for this student.')}
+        
+        {hero(detail.student.name, 'Answers and exam lock log for this student.', <Button size="small" onClick={() => setDetail(null)} sx={{ position: 'relative', textTransform: 'none', color: '#E4E7F2', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '10px', px: 1.75, mb: 1.5, ...bodyFont, '&:hover': { color: '#fff', background: 'rgba(255,255,255,0.12)' } }}>&larr; Back to results</Button>)}
         <Typography variant="body2" sx={{ mb: 2 }}>{detail.student.email} | {detail.exam.title}</Typography>
         {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
         <Box sx={{ mb: 2 }}>
@@ -162,8 +162,8 @@ function SchoolResults() {
   // ---------- ALL STUDENTS ----------
   return (
     <Box sx={wrap}>
-      <Button size="small" onClick={() => navigate(`/schools/${schoolId}/exams`)} sx={{ textTransform: 'none', color: '#1a237e', fontWeight: 700, mb: 1.5 }}>&larr; Back to exams</Button>
-      {hero('Results', 'See how each student did and review the exam lock log.')}
+      
+      {hero('Results', 'See how each student did and review the exam lock log.', <Button size="small" onClick={() => navigate(`/schools/${schoolId}/exams`)} sx={{ position: 'relative', textTransform: 'none', color: '#E4E7F2', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '10px', px: 1.75, mb: 1.5, ...bodyFont, '&:hover': { color: '#fff', background: 'rgba(255,255,255,0.12)' } }}>&larr; Back to exams</Button>)}
       {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
       {data && (
         <>
