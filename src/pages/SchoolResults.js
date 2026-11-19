@@ -102,12 +102,14 @@ function SchoolResults() {
         {attempt && (attempt.speed || (attempt.events && attempt.events.length > 0)) && (
           <Card sx={cardStyle}>
             <Typography sx={{ ...fontStyle, fontWeight: 700, fontSize: 18, color: '#1a237e', mb: 1 }}>Exam lock log</Typography>
-            <Typography variant="caption" sx={{ display: 'block', mb: 1, color: '#666' }}>This log is a hint for the teacher, not proof.</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5, px: 1.5, py: 1, borderRadius: '10px', background: '#f5f6fc', borderLeft: '4px solid #5c6bc0' }}><Typography sx={{ fontSize: 13, color: '#3c4043' }}><b>Note:</b> This log shows what happened during the exam. Use it as a guide.</Typography></Box>
             {attempt.speed && attempt.speed.answered > 0 && (
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                Answer speed: {attempt.speed.answered} answered, about {attempt.speed.avg_seconds ?? '-'} seconds each.{' '}
-                {attempt.speed.flag && <Chip size="small" color="warning" label="Very fast answers" />}
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
+  <Typography sx={{ ...fontStyle, fontWeight: 700, fontSize: 13, color: '#1a237e' }}>Answer speed</Typography>
+  <Chip size="small" label={`${attempt.speed.answered} answered`} sx={{ fontWeight: 600, background: '#e8eaf6', color: '#1a237e' }} />
+  <Chip size="small" label={`about ${attempt.speed.avg_seconds ?? '-'} s each`} sx={{ fontWeight: 600, background: '#e8eaf6', color: '#1a237e' }} />
+  {attempt.speed.flag && <Chip size="small" color="warning" label="Very fast answers" sx={{ fontWeight: 700 }} />}
+</Box>
             )}
             {(!attempt.events || attempt.events.length === 0) ? (
               <Typography variant="body2">No lock events were recorded for this attempt.</Typography>
