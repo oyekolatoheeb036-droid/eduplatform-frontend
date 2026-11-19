@@ -34,6 +34,21 @@ function SchoolResults() {
   const [detail, setDetail] = useState(null);
   const [attemptIdx, setAttemptIdx] = useState(0);
   const [message, setMessage] = useState('');
+  const [confirmExtra, setConfirmExtra] = useState(null);
+  const [info, setInfo] = useState(null);
+  const grantExtra = () => {
+    setMessage(''); setInfo(null); setConfirmExtra(null);
+    const sid = detail.student.id;
+    const sname = detail.student.name;
+    const base = `${API}/api/school-results/${schoolId}/exams/${examId}`;
+    axios.post(`${base}/students/${sid}/extra-attempt`, {}, auth())
+      .then(res => {
+        setInfo({ id: sid, text: `Done. ${sname} now has ${res.data.max_attempts} attempts in total and can start the next one.` });
+        return Promise.all([axios.get(base, auth()), axios.get(`${base}/students/${sid}`, auth())]);
+      })
+      .then(r => { if (r) { setData(r[0].data); setDetail(r[1].data); } })
+      .catch(err => setMessage(errText(err)));
+  };
 
   useEffect(() => {
     axios.get(`${API}/api/school-results/${schoolId}/exams/${examId}`, auth())
@@ -64,6 +79,11 @@ function SchoolResults() {
         {hero(detail.student.name, 'Answers and exam lock log for this student.')}
         <Typography variant="body2" sx={{ mb: 2 }}>{detail.student.email} | {detail.exam.title}</Typography>
         {message && <Alert severity="error" onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
+        <Box sx={{ mb: 2 }}>
+          {confirmExtra !== detail.student.id && <Button size="small" variant="outlined" onClick={() => setConfirmExtra(detail.student.id)} sx={{ textTransform: 'none', fontWeight: 700 }}>Allow another attempt</Button>}
+          {confirmExtra === detail.student.id && (<Alert severity="warning" action={<><Button color="inherit" size="small" onClick={grantExtra}>Yes</Button><Button color="inherit" size="small" onClick={() => setConfirmExtra(null)}>Cancel</Button></>}>Give {detail.student.name} one more attempt on {detail.exam.title}?</Alert>)}
+          {info && info.id === detail.student.id && <Alert severity="success" onClose={() => setInfo(null)} sx={{ mt: 1 }}>{info.text}</Alert>}
+        </Box>
         {detail.attempts.length === 0 && <Typography variant="body2">This student has not started this exam.</Typography>}
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
           {detail.attempts.map((a, i) => (
@@ -169,7 +189,7 @@ function SchoolResults() {
                     <tr key={s.student_id}>
                       <td style={cellTight}>{s.name}</td>
                       <td style={cellEmail}>{String(s.email || '').split('@').map((p, i) => (i === 0 ? p : <React.Fragment key={i}><wbr />@{p}</React.Fragment>))}</td>
-                      <td style={cellMid}>{s.attempts_used} / {data.exam.max_attempts}</td>
+                      <td style={cellMid}>{s.attempts_used} / {data.exam.max_attempts + (s.extra_attempts || 0)}</td>
                       <td style={cellMid}>{s.latest_status ? <Chip size="small" label={s.latest_status} color={statusColor(s.latest_status)} /> : 'Not started'}</td>
                       <td style={cellMid}>{s.best_score !== null && s.best_score !== undefined ? `${s.best_score} / ${s.best_total} (${s.best_percentage}%)` : '-'}</td>
                       <td style={cellKeep}>{when(s.latest_submitted_at)}</td><td style={cellMid}>{s.leaves_counted ?? '-'}</td><td style={cellMid}>{s.other_violations ?? '-'}</td><td style={cellMid}>{s.auto_submitted ? <Chip size="small" label="Yes" color="error" /> : 'No'}</td>
