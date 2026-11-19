@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Alert, Box, Button, Card, Chip, MenuItem, TextField, Typography, useMediaQuery } from '@mui/material';
+import { Alert, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField, Typography, useMediaQuery } from '@mui/material';
 import { useAuth } from '../AuthContext';
 import { API } from '../config';
 
@@ -27,6 +27,8 @@ function SchoolMembers() {
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('error');
   const [busy, setBusy] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteTyped, setDeleteTyped] = useState('');
 
   const show = (type, text) => { setMessageType(type); setMessage(text); };
   const isOwner = user?.role === 'admin';
@@ -64,6 +66,15 @@ function SchoolMembers() {
       .then(res => { show('success', res.data.message || 'Role changed.'); loadMembers(); })
       .catch(err => show('error', errText(err)))
       .finally(() => setBusy(false));
+  };
+
+  const closeDelete = () => { if (!busy) { setDeleteOpen(false); setDeleteTyped(''); } };
+
+  const deleteSchool = () => {
+    setBusy(true);
+    axios.delete(API + '/api/schools/' + schoolId, { ...auth(), data: { name: deleteTyped.trim() } })
+      .then(() => navigate('/schools'))
+      .catch(err => { show('error', errText(err)); setDeleteOpen(false); setDeleteTyped(''); setBusy(false); });
   };
 
   const add = () => {
@@ -127,6 +138,27 @@ function SchoolMembers() {
           </Box>
         ))}
       </Card>
+
+      {canAdd && schoolName && (
+        <Card sx={{ ...cardStyle, borderTop: '4px solid #d32f2f' }}>
+          <Typography sx={{ ...fontStyle, fontWeight: 700, mb: 1, color: '#d32f2f' }}>Delete this school</Typography>
+          <Typography variant="body2" sx={{ mb: 1.5 }}>The school is hidden from everyone. Exams, questions and results are kept, and the Nairafame owner can restore it.</Typography>
+          <Button color="error" variant="contained" disabled={busy} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '12px' }} onClick={() => setDeleteOpen(true)}>Delete school</Button>
+        </Card>
+      )}
+
+      <Dialog open={deleteOpen} onClose={closeDelete} fullWidth maxWidth="xs">
+        <DialogTitle sx={{ ...fontStyle, fontWeight: 700 }}>Delete {schoolName}?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mb: 2 }}>Members will no longer see this school, its exams or its join code. To confirm, type the school name exactly:</Typography>
+          <Typography sx={{ fontWeight: 700, mb: 1 }}>{schoolName}</Typography>
+          <TextField size="small" fullWidth autoFocus value={deleteTyped} onChange={e => setDeleteTyped(e.target.value)} placeholder="Type the school name" />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button disabled={busy} onClick={closeDelete} sx={{ textTransform: 'none' }}>Cancel</Button>
+          <Button color="error" variant="contained" disabled={busy || deleteTyped.trim() !== schoolName.trim()} onClick={deleteSchool} sx={{ textTransform: 'none', fontWeight: 700 }}>Delete school</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
