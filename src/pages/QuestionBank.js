@@ -153,6 +153,9 @@ function QuestionBank() {
 
       <Card elevation={0} sx={cardStyle}>
         <Typography style={heading}>{editingId ? `Edit question ${editingId}` : 'New question'}</Typography>
+        {editingId && questions.some(x => x.id === editingId && x.in_use) && (
+          <Alert severity="info" sx={{ mb: 2 }}>This question is used in an exam. Wording changes show to students the next time they open it. The correct answer can only be changed while no student has answered it. Changing what an option means after students have answered will make their marks unreliable.</Alert>
+        )}
         <Typography variant="body2" style={{ color: '#999', marginBottom: '16px' }}>
           Write math between dollar signs, for example $x^2 + 3x - 4 = 0$ or $\frac{'{a}{b}'}$.
         </Typography>
@@ -245,7 +248,7 @@ function QuestionBank() {
             <Box style={{ marginTop: '8px', color: '#666', fontSize: '14px', whiteSpace: 'pre-line' }}>Explanation: <MathText>{q.explanation}</MathText></Box>
           )}
           <Box style={{ display: 'flex', gap: '8px', marginTop: '14px' }}>
-            <Button variant="outlined" disabled={q.in_use} onClick={() => startEdit(q)} sx={outlineBtn}>Edit</Button>
+            <Button variant="outlined" onClick={() => startEdit(q)} sx={outlineBtn}>Edit</Button>
             <Button variant="outlined" color="error" disabled={q.in_use} onClick={() => handleDelete(q)} style={{ textTransform: 'none', borderRadius: '10px' }}>Delete</Button>
           </Box>
         </Card>
