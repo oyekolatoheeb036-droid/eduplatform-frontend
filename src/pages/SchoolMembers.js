@@ -29,6 +29,8 @@ function SchoolMembers() {
   const [busy, setBusy] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteTyped, setDeleteTyped] = useState('');
+  const [logoUrl, setLogoUrl] = useState(null);
+  const [logoBusy, setLogoBusy] = useState(false);
 
   const show = (type, text) => { setMessageType(type); setMessage(text); };
   const isOwner = user?.role === 'admin';
@@ -48,8 +50,37 @@ function SchoolMembers() {
       })
       .catch(() => {});
     loadMembers();
+    loadLogo();
     // eslint-disable-next-line
   }, [schoolId]);
+
+  const loadLogo = () => {
+    axios.get(API + '/api/schools/' + schoolId + '/logo', auth())
+      .then(res => setLogoUrl(res.data.logo_url || null))
+      .catch(() => {});
+  };
+
+  const uploadLogo = (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setLogoBusy(true);
+    const data = new FormData();
+    data.append('image', file);
+    axios.post(API + '/api/schools/' + schoolId + '/logo', data, auth())
+      .then(res => { setLogoUrl(res.data.logo_url); show('success', 'School logo updated!'); })
+      .catch(err => show('error', errText(err)))
+      .finally(() => setLogoBusy(false));
+  };
+
+  const removeLogo = () => {
+    if (!window.confirm('Remove the school logo?')) return;
+    setLogoBusy(true);
+    axios.delete(API + '/api/schools/' + schoolId + '/logo', auth())
+      .then(() => { setLogoUrl(null); show('success', 'School logo removed.'); })
+      .catch(err => show('error', errText(err)))
+      .finally(() => setLogoBusy(false));
+  };
 
   const removeMember = (m) => {
     if (!window.confirm('Remove ' + m.name + ' from this school? Their past results are kept.')) return;
@@ -138,6 +169,25 @@ function SchoolMembers() {
           </Box>
         ))}
       </Card>
+
+      {canAdd && (
+        <Card sx={cardStyle}>
+          <Typography sx={{ ...fontStyle, fontWeight: 700, mb: 1 }}>School logo</Typography>
+          <Typography variant="body2" sx={{ mb: 1.5 }}>Shown at the top of the exam page when your students write an exam. Use a square image (PNG, JPG or WebP, up to 2 MB).</Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+            {logoUrl ? (
+              <img src={logoUrl} alt="School logo" style={{ height: 80, width: 80, objectFit: 'contain' }} />
+            ) : (
+              <Box sx={{ width: 80, height: 80, borderRadius: '50%', background: '#e8eaf6', color: '#1a237e', display: 'flex', alignItems: 'center', justifyContent: 'center', ...fontStyle, fontWeight: 800, fontSize: '32px' }}>{(schoolName || '?').trim().charAt(0).toUpperCase()}</Box>
+            )}
+            <Button component="label" variant="outlined" disabled={logoBusy} sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', color: '#1a237e', borderColor: '#1a237e' }}>
+              {logoBusy ? 'Uploading...' : logoUrl ? 'Replace logo' : 'Upload logo'}
+              <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={uploadLogo} />
+            </Button>
+            {logoUrl && <Button color="error" disabled={logoBusy} onClick={removeLogo} sx={{ textTransform: 'none' }}>Remove</Button>}
+          </Box>
+        </Card>
+      )}
 
       {canAdd && schoolName && (
         <Card sx={{ ...cardStyle, borderTop: '4px solid #d32f2f' }}>

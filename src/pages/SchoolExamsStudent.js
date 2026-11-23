@@ -344,6 +344,17 @@ function SchoolExamsStudent() {
     const done = Object.values(answers).filter(Boolean).length;
     return (
       <Box sx={wrap}>
+        <Box sx={{ background: '#fff', borderRadius: '20px', border: '1px solid #E4E7F2', borderTop: '4px solid #ff6f00', p: isMobile ? '16px' : '20px 28px', mb: 2, display: 'flex', alignItems: 'center', gap: isMobile ? 1.5 : 2.5, boxShadow: '0 6px 16px rgba(26,35,126,0.08)' }}>
+          {attempt.exam.school_logo_url ? (
+            <img src={attempt.exam.school_logo_url} alt="School logo" style={{ height: isMobile ? 56 : 80, width: isMobile ? 56 : 80, objectFit: 'contain', flexShrink: 0 }} />
+          ) : (
+            <Box sx={{ width: isMobile ? 56 : 80, height: isMobile ? 56 : 80, borderRadius: '50%', background: '#1a237e', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, ...fontStyle, fontWeight: 800, fontSize: isMobile ? '24px' : '34px' }}>{(attempt.exam.school_name || '?').trim().charAt(0).toUpperCase()}</Box>
+          )}
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ ...fontStyle, fontWeight: 800, color: '#1a237e', textTransform: 'uppercase', letterSpacing: isMobile ? '0.5px' : '1.5px', fontSize: isMobile ? '18px' : '28px', lineHeight: 1.2 }}>{attempt.exam.school_name}</Typography>
+            <Typography sx={{ ...bodyFont, color: '#666', fontSize: isMobile ? '13px' : '15px', mt: 0.5 }}>{attempt.exam.title} · Computer-Based Test</Typography>
+          </Box>
+        </Box>
         <Box sx={{ position: 'sticky', top: 0, zIndex: 5, background: '#1a237e', color: '#fff', borderRadius: '12px', padding: '10px 16px', mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography sx={{ ...fontStyle, fontWeight: 700 }}>{attempt.exam.title}</Typography>
           <Typography sx={{ ...fontStyle, fontWeight: 700, color: left <= 60 ? '#ffab40' : '#fff' }}>{mmss(left)}</Typography>

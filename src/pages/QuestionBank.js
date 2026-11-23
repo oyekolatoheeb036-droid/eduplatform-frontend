@@ -6,7 +6,9 @@ import MathText from '../components/MathText';
 import { API } from '../config';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
-const EMPTY = { stem: '', A: '', B: '', C: '', D: '', correct: 'A', topic: '', difficulty: 2, explanation: '', diagram_url: '' };
+const CLASS_LEVELS = ['JSS1', 'JSS2', 'JSS3', 'SS1', 'SS2', 'SS3'];
+const EMPTY = { stem: '', A: '', B: '', C: '', D: '', correct: 'A', subject: '', category: '', class_level: '', topic: '', difficulty: 2, explanation: '', diagram_url: '' };
+const NO_FILTERS = { subject: '', category: '', class_level: '', topic: '', difficulty: '' };
 const DIFFICULTY = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 
 function QuestionBank() {
@@ -16,6 +18,7 @@ function QuestionBank() {
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
   const [questions, setQuestions] = useState([]);
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState('');
@@ -28,8 +31,10 @@ function QuestionBank() {
   const errText = (err) => err.response?.data?.error || 'Something went wrong.';
   const setField = (name, value) => setForm(prev => ({ ...prev, [name]: value }));
 
-  const load = () => {
-    axios.get(`${API}/api/school-questions/${schoolId}?limit=100`, auth())
+  const load = (f = filters) => {
+    const params = new URLSearchParams({ limit: '100' });
+    Object.entries(f).forEach(([k, v]) => { if (String(v).trim()) params.set(k, String(v).trim()); });
+    axios.get(`${API}/api/school-questions/${schoolId}?${params.toString()}`, auth())
       .then(res => setQuestions(res.data))
       .catch(err => show('error', errText(err)));
   };
@@ -62,6 +67,9 @@ function QuestionBank() {
       options: { A: form.A, B: form.B, C: form.C, D: form.D },
       correct_option: form.correct,
       topic: form.topic,
+      subject: form.subject,
+      category: form.category,
+      class_level: form.class_level,
       difficulty: form.difficulty,
       explanation: form.explanation,
       diagram_url: form.diagram_url
@@ -92,6 +100,9 @@ function QuestionBank() {
       A: q.options?.A || '', B: q.options?.B || '', C: q.options?.C || '', D: q.options?.D || '',
       correct: q.correct_option || 'A',
       topic: q.topic || '',
+      subject: q.subject || '',
+      category: q.category || '',
+      class_level: q.class_level || '',
       difficulty: q.difficulty || 2,
       explanation: q.explanation || '',
       diagram_url: q.diagram_url || ''
@@ -156,7 +167,12 @@ function QuestionBank() {
           <TextField select label="Difficulty" value={form.difficulty} onChange={e => setField('difficulty', Number(e.target.value))} size="small" style={{ minWidth: '150px' }}>
             {[1, 2, 3].map(d => <MenuItem key={d} value={d}>{DIFFICULTY[d]}</MenuItem>)}
           </TextField>
-          <TextField label="Topic (optional)" value={form.topic} onChange={e => setField('topic', e.target.value)} size="small" style={{ minWidth: '220px' }} />
+          <TextField label="Subject" value={form.subject} onChange={e => setField('subject', e.target.value)} size="small" style={{ minWidth: '200px' }} />
+          <TextField label="Category" value={form.category} onChange={e => setField('category', e.target.value)} size="small" style={{ minWidth: '200px' }} />
+          <TextField select label="Class" value={form.class_level} onChange={e => setField('class_level', e.target.value)} size="small" style={{ minWidth: '150px' }}>
+            {CLASS_LEVELS.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+          </TextField>
+          <TextField label="Topic" value={form.topic} onChange={e => setField('topic', e.target.value)} size="small" style={{ minWidth: '220px' }} />
         </Box>
         <TextField fullWidth multiline minRows={2} label="Explanation (optional)" value={form.explanation} onChange={e => setField('explanation', e.target.value)} margin="normal" />
 
@@ -184,13 +200,28 @@ function QuestionBank() {
         )}
 
         <Box style={{ display: 'flex', gap: '12px' }}>
-          <Button variant="contained" onClick={handleSave} disabled={saving || uploading || !form.stem.trim()} sx={primaryBtn}>
+          <Button variant="contained" onClick={handleSave} disabled={saving || uploading || !form.stem.trim() || !form.subject.trim() || !form.category.trim() || !form.class_level || !form.topic.trim()} sx={primaryBtn}>
             {saving ? 'Saving...' : editingId ? 'Update question' : 'Save question'}
           </Button>
           {editingId && <Button onClick={cancelEdit} style={{ textTransform: 'none', color: '#666' }}>Cancel edit</Button>}
         </Box>
       </Card>
 
+      <Box style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '16px' }}>
+        <TextField label="Subject" size="small" value={filters.subject} onChange={e => setFilters(p => ({ ...p, subject: e.target.value }))} />
+        <TextField label="Category" size="small" value={filters.category} onChange={e => setFilters(p => ({ ...p, category: e.target.value }))} />
+        <TextField select label="Class" value={filters.class_level} onChange={e => setFilters(p => ({ ...p, class_level: e.target.value }))} size="small" style={{ minWidth: '120px' }} InputLabelProps={{ shrink: true }}>
+          <MenuItem value="">All</MenuItem>
+          {CLASS_LEVELS.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+        </TextField>
+        <TextField label="Topic" size="small" value={filters.topic} onChange={e => setFilters(p => ({ ...p, topic: e.target.value }))} />
+        <TextField select label="Difficulty" value={filters.difficulty} onChange={e => setFilters(p => ({ ...p, difficulty: e.target.value }))} size="small" style={{ minWidth: '120px' }} InputLabelProps={{ shrink: true }}>
+          <MenuItem value="">All</MenuItem>
+          {[1, 2, 3].map(d => <MenuItem key={d} value={d}>{DIFFICULTY[d]}</MenuItem>)}
+        </TextField>
+        <Button variant="outlined" onClick={() => load(filters)} sx={outlineBtn}>Apply filters</Button>
+        <Button onClick={() => { setFilters(NO_FILTERS); load(NO_FILTERS); }} style={{ textTransform: 'none', color: '#666' }}>Clear</Button>
+      </Box>
       <Typography style={{ fontWeight: '800', fontSize: '22px', marginBottom: '16px', ...fontStyle }}>
         Saved questions ({questions.length})
       </Typography>
@@ -200,6 +231,9 @@ function QuestionBank() {
         <Card key={q.id} elevation={0} sx={cardStyle}>
           <Box style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
             <Chip label={`#${q.id}`} size="small" />
+            {q.subject && <Chip label={q.subject} size="small" style={{ backgroundColor: '#1a237e', color: '#fff', fontWeight: '700' }} />}
+            {q.class_level && <Chip label={q.class_level} size="small" />}
+            {q.category && <Chip label={q.category} size="small" />}
             {q.topic && <Chip label={q.topic} size="small" style={{ backgroundColor: '#e8eaf6', color: '#1a237e', fontWeight: '700' }} />}
             <Chip label={DIFFICULTY[q.difficulty] || q.difficulty} size="small" />
             {q.in_use && <Chip label="Used in an exam" size="small" style={{ backgroundColor: '#fff3e0', color: '#ff6f00', fontWeight: '700' }} />}
@@ -208,7 +242,7 @@ function QuestionBank() {
           {q.diagram_url && <img src={q.diagram_url} alt="diagram" style={{ maxWidth: '100%', maxHeight: '220px', borderRadius: '10px', marginBottom: '8px' }} />}
           {optionList(q.options, q.correct_option)}
           {q.explanation && (
-            <Box style={{ marginTop: '8px', color: '#666', fontSize: '14px' }}>Explanation: <MathText>{q.explanation}</MathText></Box>
+            <Box style={{ marginTop: '8px', color: '#666', fontSize: '14px', whiteSpace: 'pre-line' }}>Explanation: <MathText>{q.explanation}</MathText></Box>
           )}
           <Box style={{ display: 'flex', gap: '8px', marginTop: '14px' }}>
             <Button variant="outlined" disabled={q.in_use} onClick={() => startEdit(q)} sx={outlineBtn}>Edit</Button>
