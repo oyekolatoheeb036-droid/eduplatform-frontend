@@ -262,7 +262,7 @@ function Navbar() {
             )}
             {user && (
               <>
-                <span style={navStyles.userGreeting}>👋 {user.name}</span>
+                <span style={{ ...navStyles.userGreeting, display: 'inline-flex', alignItems: 'center', gap: '8px' }}><span style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#ff6f00', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '13px', textTransform: 'uppercase' }}>{(user.name || '?').trim().charAt(0)}</span>{user.name}</span>
                 <Link to="/" onClick={logout} style={navStyles.btnGhost}>Logout</Link>
               </>
             )}
