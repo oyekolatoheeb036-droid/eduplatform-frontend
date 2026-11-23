@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, Checkbox, Chip, FormControlLabel, MenuItem, TextField, Typography, useMediaQuery } from '@mui/material';
 import { API } from '../config';
+import MathText from '../components/MathText';
 
 const EMPTY = { title: '', duration: '60', opens: '', closes: '', shuffle: true, show: 'after_submit', attempts: '1', lockOn: false, leaves: '3', grace: '10' };
 const CLASS_LEVELS = ['JSS1', 'JSS2', 'JSS3', 'SS1', 'SS2', 'SS3'];
@@ -11,6 +12,23 @@ const NO_QF = { subject: '', class_level: '', topic: '', difficulty: '' };
 const primaryBtn = { backgroundColor: '#ff6f00', color: '#fff', borderRadius: '12px', px: 3, textTransform: 'none', fontWeight: 700, boxShadow: '0 4px 0 #B45309, 0 8px 16px rgba(255,111,0,0.35)', transition: 'transform 0.15s ease, box-shadow 0.15s ease', '&:hover': { backgroundColor: '#F59E0B', transform: 'translateY(-2px)' }, '&:active': { transform: 'translateY(3px)', boxShadow: '0 1px 0 #B45309' }, '&.Mui-disabled': { backgroundColor: '#E4E7F2', color: '#9aa0b8', boxShadow: 'none' } };
 const cardStyle = { borderRadius: '20px', padding: '24px', marginBottom: '22px', border: '1px solid #E4E7F2', borderTop: '4px solid #ff6f00', background: '#fff', boxShadow: '0 1px 2px rgba(26,35,126,0.06), 0 6px 16px rgba(26,35,126,0.08), 0 16px 32px rgba(26,35,126,0.06)', transition: 'transform 0.25s ease, box-shadow 0.25s ease', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 2px 4px rgba(26,35,126,0.08), 0 12px 24px rgba(26,35,126,0.12), 0 24px 48px rgba(26,35,126,0.10)' } };
 const outlineBtn = { textTransform: 'none', fontWeight: 600, borderRadius: '10px', color: '#1a237e', borderColor: '#1a237e', '&:hover': { backgroundColor: '#1a237e', color: '#fff', borderColor: '#1a237e' } };
+
+const SectionHead = ({ n, title, sub }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+    <Box sx={{ width: 32, height: 32, borderRadius: '50%', background: '#ff6f00', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '15px', flexShrink: 0, fontFamily: "'Space Grotesk', sans-serif" }}>{n}</Box>
+    <Box>
+      <Typography sx={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: '18px', color: '#1a237e', lineHeight: 1.2 }}>{title}</Typography>
+      <Typography variant="body2" color="text.secondary">{sub}</Typography>
+    </Box>
+  </Box>
+);
+
+const Stat = ({ label, value, accent }) => (
+  <Box sx={{ background: '#F6F7FC', border: '1px solid #E4E7F2', borderRadius: '12px', p: '10px 14px' }}>
+    <Typography sx={{ fontSize: '12px', color: '#666', textTransform: 'uppercase', letterSpacing: '1px' }}>{label}</Typography>
+    <Typography sx={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: '20px', color: accent || '#1a237e' }}>{value}</Typography>
+  </Box>
+);
 
 function SchoolExams() {
   const { schoolId } = useParams();
@@ -135,97 +153,140 @@ function SchoolExams() {
 
       {message && <Alert severity={messageType} onClose={() => setMessage('')} sx={{ mb: 2 }}>{message}</Alert>}
 
-      <Card sx={cardStyle}>
-        <Typography variant="h6" sx={{ ...fontStyle, fontWeight: 700, mb: 2 }}>{editing ? 'Edit exam: ' + editing.title : 'New exam'}</Typography>
-        {editing && <Alert severity="info" sx={{ mb: 2 }}>Changes show on the student side the next time students open the exam. A new duration applies only to students who have not started yet.</Alert>}
-        <TextField label="Title" fullWidth size="small" value={form.title} onChange={e => setField('title', e.target.value)} sx={{ mb: 2 }} />
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 2 }}>
-          <TextField label="Duration (minutes)" type="number" size="small" value={form.duration} onChange={e => setField('duration', e.target.value)} sx={{ width: 170 }} />
-          <TextField label="Max attempts" type="number" size="small" value={form.attempts} onChange={e => setField('attempts', e.target.value)} sx={{ width: 130 }} />
-          <TextField select label="Show answers" size="small" value={form.show} onChange={e => setField('show', e.target.value)} sx={{ width: 190 }}>
+      <Card sx={{ ...cardStyle, overflow: 'visible', '&:hover': { transform: 'none', boxShadow: cardStyle.boxShadow } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 2.5 }}>
+          <Typography sx={{ ...fontStyle, fontWeight: 800, fontSize: '24px', color: '#1a237e' }}>{editing ? 'Edit exam: ' + editing.title : 'Create a new exam'}</Typography>
+          {editing && <Chip size="small" label={editing.published ? 'Published' : 'Draft'} color={editing.published ? 'success' : 'default'} />}
+        </Box>
+        {editing && <Alert severity="info" sx={{ mb: 2.5 }}>Changes show on the student side the next time students open the exam. A new duration applies only to students who have not started yet.</Alert>}
+
+        <SectionHead n={1} title="Exam details" sub="Name the exam and set how long students have." />
+        <TextField label="Exam title" fullWidth size="small" value={form.title} onChange={e => setField('title', e.target.value)} sx={{ mb: 2 }} />
+        <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 2 }}>
+          <TextField label="Duration (minutes)" type="number" size="small" value={form.duration} onChange={e => setField('duration', e.target.value)} />
+          <TextField label="Attempts per student" type="number" size="small" value={form.attempts} onChange={e => setField('attempts', e.target.value)} />
+          <TextField select label="Show answers" size="small" value={form.show} onChange={e => setField('show', e.target.value)}>
             <MenuItem value="after_submit">After submit</MenuItem>
             <MenuItem value="after_close">After exam closes</MenuItem>
           </TextField>
         </Box>
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 1 }}>
-          <Box><Typography variant="body2" sx={{ mb: 0.5 }}>Opens</Typography><TextField type="datetime-local" size="small" value={form.opens} onChange={e => setField('opens', e.target.value)} /></Box>
-          <Box><Typography variant="body2" sx={{ mb: 0.5 }}>Closes</Typography><TextField type="datetime-local" size="small" value={form.closes} onChange={e => setField('closes', e.target.value)} /></Box>
+
+        <Box sx={{ borderTop: '1px solid #EEF0F8', my: 3 }} />
+        <SectionHead n={2} title="Schedule" sub="Students can only start between these two times." />
+        <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)', gap: 2 }}>
+          <Box><Typography variant="body2" sx={{ mb: 0.5, fontWeight: 600, color: '#1a237e' }}>Opens</Typography><TextField type="datetime-local" size="small" fullWidth value={form.opens} onChange={e => setField('opens', e.target.value)} /></Box>
+          <Box><Typography variant="body2" sx={{ mb: 0.5, fontWeight: 600, color: '#1a237e' }}>Closes</Typography><TextField type="datetime-local" size="small" fullWidth value={form.closes} onChange={e => setField('closes', e.target.value)} /></Box>
         </Box>
+
+        <Box sx={{ borderTop: '1px solid #EEF0F8', my: 3 }} />
+        <SectionHead n={3} title="Exam rules" sub="Question order and anti-cheating protection." />
         <FormControlLabel control={<Checkbox checked={form.shuffle} onChange={e => setField('shuffle', e.target.checked)} />} label="Shuffle questions for each student" />
-
-        <Box sx={{ mt: 1, p: 1.5, border: '1px solid #E4E7F2', borderRadius: '12px', background: '#F9FAFE' }}>
+        <Box sx={{ mt: 1, p: 2, border: '1px solid #E4E7F2', borderRadius: '14px', background: '#F9FAFE' }}>
           <FormControlLabel control={<Checkbox checked={form.lockOn} onChange={e => setField('lockOn', e.target.checked)} />} label="Lock the exam (log and limit students leaving the exam page)" />
-          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 1 }}>
-            <TextField label="Leaves allowed (1 to 10)" type="number" size="small" disabled={!form.lockOn} value={form.leaves} onChange={e => setField('leaves', e.target.value)} sx={{ width: 200 }} />
-            <TextField label="Grace seconds (0 to 60)" type="number" size="small" disabled={!form.lockOn} value={form.grace} onChange={e => setField('grace', e.target.value)} sx={{ width: 200 }} />
+          <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)', gap: 2, mt: 1.5 }}>
+            <TextField label="Leaves allowed" type="number" size="small" disabled={!form.lockOn} value={form.leaves} onChange={e => setField('leaves', e.target.value)} helperText="From 1 to 10" />
+            <TextField label="Grace seconds" type="number" size="small" disabled={!form.lockOn} value={form.grace} onChange={e => setField('grace', e.target.value)} helperText="From 0 to 60" />
           </Box>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>When a student reaches the number of leaves allowed, the exam is submitted automatically. A leave shorter than the grace seconds is not counted. Copy, paste and right-click are blocked and logged.</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>When a student reaches the number of leaves allowed, the exam is submitted automatically. A leave shorter than the grace seconds is not counted. Copy, paste and right-click are blocked and logged.</Typography>
         </Box>
 
+        <Box sx={{ borderTop: '1px solid #EEF0F8', my: 3 }} />
+        <SectionHead n={4} title="Questions" sub="Draw from the WAEC bank, pick your own questions, or both." />
         {editing && (
-          <Box sx={{ mt: 2 }}>
+          <Box sx={{ mb: 2, p: 2, borderRadius: '14px', background: '#F6F7FC', border: '1px solid #E4E7F2' }}>
             <Typography variant="body2">This exam has {editing.question_count} questions and {editing.attempt_count} attempts.</Typography>
             <FormControlLabel control={<Checkbox checked={changeQs} disabled={editing.attempt_count > 0} onChange={e => setChangeQs(e.target.checked)} />} label="Replace the questions" />
             {editing.attempt_count > 0 && <Typography variant="body2" color="text.secondary">Students have already started this exam, so its questions are locked. You can still edit the other settings.</Typography>}
           </Box>
         )}
         {(!editing || changeQs) && (<>
-        <Typography sx={{ ...fontStyle, fontWeight: 700, mt: 2, mb: 1 }}>WAEC questions (drawn at random)</Typography>
-        {avail.waec_topics.length === 0 && <Typography variant="body2" color="text.secondary">No WAEC topics found.</Typography>}
-        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-          {avail.waec_topics.map(t => (
-            <TextField key={t.topic} label={`${t.topic} (${t.count})`} type="number" size="small" inputProps={{ min: 0, max: t.count }}
-              value={picks[t.topic] || ''} onChange={e => setPicks(prev => ({ ...prev, [t.topic]: e.target.value }))} sx={{ width: 260 }} />
-          ))}
-        </Box>
+          <Typography sx={{ ...fontStyle, fontWeight: 700, mb: 0.5 }}>WAEC questions (drawn at random)</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Type how many questions you want from each topic. The line under each box shows how many the bank has.</Typography>
+          {avail.waec_topics.length === 0 && <Typography variant="body2" color="text.secondary">No WAEC topics found.</Typography>}
+          <Box sx={{ maxHeight: 340, overflowY: 'auto', border: '1px solid #E4E7F2', borderRadius: '12px', p: 1.5, background: '#FAFBFF', mb: 3 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 1.5 }}>
+              {avail.waec_topics.map(t => (
+                <TextField key={t.topic} label={t.topic} type="number" size="small" inputProps={{ min: 0, max: t.count }}
+                  helperText={t.count + ' available'} sx={{ background: '#fff' }}
+                  value={picks[t.topic] || ''} onChange={e => setPicks(prev => ({ ...prev, [t.topic]: e.target.value }))} />
+              ))}
+            </Box>
+          </Box>
 
-        <Typography sx={{ ...fontStyle, fontWeight: 700, mt: 2, mb: 1 }}>This school's own questions</Typography>
-        {avail.school_questions.length === 0 && <Typography variant="body2" color="text.secondary">No school questions yet.</Typography>}
-        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center', mb: 1 }}>
-          <TextField label="Subject" size="small" value={qf.subject} onChange={e => setQf(p => ({ ...p, subject: e.target.value }))} sx={{ width: 150 }} />
-          <TextField select label="Class" size="small" value={qf.class_level} onChange={e => setQf(p => ({ ...p, class_level: e.target.value }))} InputLabelProps={{ shrink: true }} sx={{ width: 110 }}>
-            <MenuItem value="">All</MenuItem>
-            {CLASS_LEVELS.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-          </TextField>
-          <TextField label="Topic" size="small" value={qf.topic} onChange={e => setQf(p => ({ ...p, topic: e.target.value }))} sx={{ width: 170 }} />
-          <TextField select label="Difficulty" size="small" value={qf.difficulty} onChange={e => setQf(p => ({ ...p, difficulty: e.target.value }))} InputLabelProps={{ shrink: true }} sx={{ width: 120 }}>
-            <MenuItem value="">All</MenuItem>
-            {[1, 2, 3].map(d => <MenuItem key={d} value={d}>{DIFF[d]}</MenuItem>)}
-          </TextField>
-          <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => setQf(NO_QF)}>Clear filters</Button>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1 }}>
-          <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => setIds(prev => Array.from(new Set([...prev, ...shownQs.map(q => q.id)])))}>Select all shown ({shownQs.length})</Button>
-          <Button size="small" onClick={() => setIds([])} sx={{ textTransform: 'none', color: '#666' }}>Clear selection ({ids.length})</Button>
-        </Box>
-        <Box sx={{ maxHeight: 240, overflowY: 'auto' }}>
-          {shownQs.map(q => (
-            <FormControlLabel key={q.id} sx={{ display: 'flex' }}
-              control={<Checkbox size="small" checked={ids.includes(q.id)} onChange={() => toggleId(q.id)} />}
-              label={`#${q.id}  ${[q.subject, q.class_level, q.topic, DIFF[q.difficulty]].filter(Boolean).join(' · ')}${q.subject || q.class_level || q.topic ? ': ' : ''}${q.stem.length > 100 ? q.stem.slice(0, 100) + '...' : q.stem}`} />
-          ))}
-        </Box>
-
+          <Typography sx={{ ...fontStyle, fontWeight: 700, mb: 0.5 }}>This school's own questions</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Filter the question bank, then tick the questions you want or select everything shown.</Typography>
+          {avail.school_questions.length === 0 && <Typography variant="body2" color="text.secondary">No school questions yet.</Typography>}
+          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center', mb: 1 }}>
+            <TextField label="Subject" size="small" value={qf.subject} onChange={e => setQf(p => ({ ...p, subject: e.target.value }))} sx={{ width: 150 }} />
+            <TextField select label="Class" size="small" value={qf.class_level} onChange={e => setQf(p => ({ ...p, class_level: e.target.value }))} InputLabelProps={{ shrink: true }} sx={{ width: 110 }}>
+              <MenuItem value="">All</MenuItem>
+              {CLASS_LEVELS.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+            </TextField>
+            <TextField label="Topic" size="small" value={qf.topic} onChange={e => setQf(p => ({ ...p, topic: e.target.value }))} sx={{ width: 170 }} />
+            <TextField select label="Difficulty" size="small" value={qf.difficulty} onChange={e => setQf(p => ({ ...p, difficulty: e.target.value }))} InputLabelProps={{ shrink: true }} sx={{ width: 120 }}>
+              <MenuItem value="">All</MenuItem>
+              {[1, 2, 3].map(d => <MenuItem key={d} value={d}>{DIFF[d]}</MenuItem>)}
+            </TextField>
+            <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => setQf(NO_QF)}>Clear filters</Button>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1 }}>
+            <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => setIds(prev => Array.from(new Set([...prev, ...shownQs.map(q => q.id)])))}>Select all shown ({shownQs.length})</Button>
+            <Button size="small" onClick={() => setIds([])} sx={{ textTransform: 'none', color: '#666' }}>Clear selection ({ids.length})</Button>
+          </Box>
+          <Box sx={{ maxHeight: 440, overflowY: 'auto', border: '1px solid #E4E7F2', borderRadius: '12px', p: 1.5, background: '#FAFBFF' }}>
+            {shownQs.length === 0 && avail.school_questions.length > 0 && <Typography variant="body2" color="text.secondary">No questions match these filters.</Typography>}
+            {shownQs.map(q => (
+              <FormControlLabel key={q.id} sx={{ display: 'flex', alignItems: 'flex-start', m: 0, mb: 0.5, p: 0.5, borderRadius: '10px', '&:hover': { background: '#F0F2FB' } }}
+                control={<Checkbox size="small" checked={ids.includes(q.id)} onChange={() => toggleId(q.id)} />}
+                label={<Box sx={{ py: 0.5, width: '100%' }}>
+                  <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center', mb: 0.5 }}>
+                    <Chip size="small" label={'#' + q.id} />
+                    {q.subject && <Chip size="small" label={q.subject} sx={{ bgcolor: '#1a237e', color: '#fff', fontWeight: 700 }} />}
+                    {q.class_level && <Chip size="small" label={q.class_level} />}
+                    {q.topic && <Chip size="small" label={q.topic} sx={{ bgcolor: '#e8eaf6', color: '#1a237e', fontWeight: 700 }} />}
+                    <Chip size="small" label={DIFF[q.difficulty] || q.difficulty} />
+                  </Box>
+                  <Box sx={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: '15px' }}><MathText>{q.stem}</MathText></Box>
+                </Box>} />
+            ))}
+          </Box>
         </>)}
-        <Typography variant="body2" sx={{ mt: 2, mb: 1, display: (!editing || changeQs) ? 'block' : 'none' }}>Total questions: <b>{total}</b> (1 to 100)</Typography>
-        <Button sx={primaryBtn} disabled={saving} onClick={create}>{saving ? 'Saving...' : editing ? 'Save changes' : 'Create exam'}</Button>
-        {editing && <Button onClick={cancelEdit} sx={{ ml: 1.5, textTransform: 'none', color: '#666' }}>Cancel edit</Button>}
+
+        <Box sx={{ position: 'sticky', bottom: 0, zIndex: 3, mt: 3, p: 2, borderRadius: '16px', background: '#fff', border: '1px solid #E4E7F2', boxShadow: '0 -4px 16px rgba(26,35,126,0.10)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5 }}>
+          <Box>
+            <Typography sx={{ ...fontStyle, fontWeight: 800, fontSize: '20px', color: '#1a237e' }}>{(!editing || changeQs) ? total + (total === 1 ? ' question' : ' questions') : editing.question_count + ' questions (unchanged)'}</Typography>
+            <Typography variant="body2" color="text.secondary">{(!editing || changeQs) ? waecTotal + ' from WAEC, ' + ids.length + ' from this school (1 to 100 allowed)' : 'Tick "Replace the questions" above to change them'}</Typography>
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            {editing && <Button onClick={cancelEdit} sx={{ textTransform: 'none', color: '#666' }}>Cancel edit</Button>}
+            <Button sx={primaryBtn} disabled={saving} onClick={create}>{saving ? 'Saving...' : editing ? 'Save changes' : 'Create exam'}</Button>
+          </Box>
+        </Box>
       </Card>
 
-      <Typography variant="h6" sx={{ ...fontStyle, fontWeight: 700, mb: 1 }}>Exams ({exams.length})</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 1.5 }}>
+        <Typography sx={{ ...fontStyle, fontWeight: 800, fontSize: '22px', color: '#1a237e' }}>Your exams</Typography>
+        <Typography variant="body2" color="text.secondary">({exams.length})</Typography>
+      </Box>
+      {exams.length === 0 && <Typography variant="body2" color="text.secondary">No exams yet. Create your first one above.</Typography>}
       {exams.map(e => (
         <Card key={e.id} sx={cardStyle}>
-          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
-            <Typography sx={{ ...fontStyle, fontWeight: 700 }}>{e.title}</Typography>
+          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
+            <Typography sx={{ ...fontStyle, fontWeight: 800, fontSize: '19px', color: '#1a237e' }}>{e.title}</Typography>
             <Chip size="small" label={e.published ? 'Published' : 'Draft'} color={e.published ? 'success' : 'default'} />
+            {e.lock_enabled && <Chip size="small" label="Locked" sx={{ bgcolor: '#fff3e0', color: '#b34700', fontWeight: 700 }} />}
           </Box>
-          <Typography variant="body2">Join code: <b>{e.join_code}</b></Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: 1.5, mb: 1.5 }}>
+            <Stat label="Join code" value={e.join_code} accent="#ff6f00" />
+            <Stat label="Questions" value={e.question_count} />
+            <Stat label="Duration" value={e.duration_minutes + ' min'} />
+            <Stat label="Attempts" value={e.attempt_count} />
+          </Box>
           <Typography variant="body2">Opens: {when(e.opens_at)}</Typography>
           <Typography variant="body2">Closes: {when(e.closes_at)}</Typography>
-          <Typography variant="body2">{e.duration_minutes} min, {e.question_count} questions, {e.attempt_count} attempts</Typography>
-          <Typography variant="body2">{e.lock_enabled ? 'Lock on: ' + e.max_leaves + ' leaves allowed, ' + e.leave_grace_seconds + 's grace' : 'Lock off'}</Typography>
-          <Box sx={{ display: 'flex', gap: 1, mt: 1.5 }}>
-            <Button size="small" variant="outlined" onClick={() => navigate(`/schools/${schoolId}/exams/${e.id}/results`)} sx={outlineBtn}>Results</Button>
+          {e.lock_enabled && <Typography variant="body2" color="text.secondary">Lock on: {e.max_leaves} leaves allowed, {e.leave_grace_seconds}s grace</Typography>}
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>
+            <Button size="small" variant="outlined" onClick={() => navigate('/schools/' + schoolId + '/exams/' + e.id + '/results')} sx={outlineBtn}>Results</Button>
             <Button size="small" variant="outlined" onClick={() => startEdit(e)} sx={outlineBtn}>Edit</Button>
             <Button size="small" variant="outlined" onClick={() => setPublished(e, !e.published)} sx={outlineBtn}>{e.published ? 'Unpublish' : 'Publish'}</Button>
             <Button size="small" variant="outlined" color="error" disabled={e.attempt_count > 0} onClick={() => remove(e)} sx={{ textTransform: 'none' }}>Delete</Button>
