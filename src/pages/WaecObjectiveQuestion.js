@@ -199,7 +199,7 @@ const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
 
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         {prev && (
-          <Button variant="outlined" oonClick={() => navigate(`/waec/objective/question/${prev.id}${qs}`)}>
+          <Button variant="outlined" onClick={() => navigate(`/waec/objective/question/${prev.id}${qs}`)}>
             &larr; Question {prev.number}
           </Button>
         )}
