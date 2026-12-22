@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { Container, Box, CircularProgress, Alert } from '@mui/material';
 import { API } from '../config';
+import WaecSearch from '../components/WaecSearch';
 
 const NAVY = '#202973';
 const ORANGE = '#ED772F';
@@ -345,6 +346,8 @@ export default function WaecHome() {
       {dataYears.length === 0 && !error && (
         <Alert severity="info">No WAEC papers have been uploaded yet.</Alert>
       )}
+
+      <WaecSearch />
 
       <div className="wh-years">
         {allYears.map((y, i) => (
