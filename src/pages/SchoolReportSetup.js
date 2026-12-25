@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, Checkbox, Chip, FormControlLabel, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { API } from '../config';
+import ReportGradeBands from './ReportGradeBands';
 
 const GROUPS = ['humanities', 'science', 'business'];
 const EMPTY = { id: null, name: '', departments: [] };
@@ -80,6 +81,7 @@ function SchoolReportSetup() {
   return (
     <Box sx={{ maxWidth: 700, mx: 'auto', p: 2, fontFamily: "'Inter', sans-serif" }}>
       <Button onClick={() => navigate('/schools')}>Back to schools</Button>
+
       <Typography variant="h5" sx={{ ...heading, my: 1 }}>Report sheet setup</Typography>
       {school && <Typography sx={{ mb: 1 }}>{school.name}</Typography>}
       {msg && <Alert severity={msg.type} onClose={() => setMsg(null)} sx={{ mb: 2 }}>{msg.text}</Alert>}
@@ -87,7 +89,10 @@ function SchoolReportSetup() {
       <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2 }}>
         <Tab label="School details" />
         <Tab label="Subjects" />
+        <Tab label="Grade bands" />
       </Tabs>
+
+      {tab === 2 && <ReportGradeBands schoolId={schoolId} />}
 
       {tab === 0 && school && (
         <Card sx={card}>
