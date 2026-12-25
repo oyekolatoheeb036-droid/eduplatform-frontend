@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, Checkbox, Chip, FormControlLabel, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { API } from '../config';
 import ReportGradeBands from './ReportGradeBands';
+import ReportRatingScale from './ReportRatingScale';
 
 const GROUPS = ['humanities', 'science', 'business'];
 const EMPTY = { id: null, name: '', departments: [] };
@@ -90,9 +91,11 @@ function SchoolReportSetup() {
         <Tab label="School details" />
         <Tab label="Subjects" />
         <Tab label="Grade bands" />
+        <Tab label="Rating scale" />
       </Tabs>
 
       {tab === 2 && <ReportGradeBands schoolId={schoolId} />}
+      {tab === 3 && <ReportRatingScale schoolId={schoolId} />}
 
       {tab === 0 && school && (
         <Card sx={card}>
