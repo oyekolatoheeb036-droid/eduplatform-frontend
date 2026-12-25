@@ -5,6 +5,7 @@ import { Alert, Box, Button, Card, Checkbox, Chip, FormControlLabel, Tab, Tabs, 
 import { API } from '../config';
 import ReportGradeBands from './ReportGradeBands';
 import ReportRatingScale from './ReportRatingScale';
+import ReportList from './ReportList';
 
 const GROUPS = ['humanities', 'science', 'business'];
 const EMPTY = { id: null, name: '', departments: [] };
@@ -87,15 +88,19 @@ function SchoolReportSetup() {
       {school && <Typography sx={{ mb: 1 }}>{school.name}</Typography>}
       {msg && <Alert severity={msg.type} onClose={() => setMsg(null)} sx={{ mb: 2 }}>{msg.text}</Alert>}
 
-      <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2 }}>
+      <Tabs value={tab} onChange={(e, v) => setTab(v)} variant="scrollable" scrollButtons="auto" sx={{ mb: 2 }}>
         <Tab label="School details" />
         <Tab label="Subjects" />
         <Tab label="Grade bands" />
         <Tab label="Rating scale" />
+        <Tab label="Traits" />
+        <Tab label="Comment slots" />
       </Tabs>
 
       {tab === 2 && <ReportGradeBands schoolId={schoolId} />}
       {tab === 3 && <ReportRatingScale schoolId={schoolId} />}
+      {tab === 4 && <ReportList key="traits" schoolId={schoolId} path="traits" label="Trait name" maxLen={60} />}
+      {tab === 5 && <ReportList key="slots" schoolId={schoolId} path="comment-slots" label="Comment slot name" maxLen={80} />}
 
       {tab === 0 && school && (
         <Card sx={card}>
