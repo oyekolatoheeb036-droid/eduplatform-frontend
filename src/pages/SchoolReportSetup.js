@@ -9,6 +9,7 @@ import ReportList from './ReportList';
 import ReportTermSettings from './ReportTermSettings';
 import ReportStudents from './ReportStudents';
 import ReportTeaching from './ReportTeaching';
+import ReportAssignments from './ReportAssignments';
 
 const GROUPS = ['humanities', 'science', 'business'];
 const EMPTY = { id: null, name: '', departments: [] };
@@ -101,6 +102,7 @@ function SchoolReportSetup() {
         <Tab label="Term settings" />
         <Tab label="Students" />
         <Tab label="Teaching" />
+        <Tab label="Assignments" />
       </Tabs>
 
       {tab === 2 && <ReportGradeBands schoolId={schoolId} />}
@@ -110,6 +112,7 @@ function SchoolReportSetup() {
       {tab === 6 && <ReportTermSettings schoolId={schoolId} />}
       {tab === 7 && <ReportStudents schoolId={schoolId} />}
       {tab === 8 && <ReportTeaching schoolId={schoolId} />}
+      {tab === 9 && <ReportAssignments schoolId={schoolId} />}
 
       {tab === 0 && school && (
         <Card sx={card}>
