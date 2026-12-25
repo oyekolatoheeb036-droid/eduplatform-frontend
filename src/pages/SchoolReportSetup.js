@@ -8,6 +8,7 @@ import ReportRatingScale from './ReportRatingScale';
 import ReportList from './ReportList';
 import ReportTermSettings from './ReportTermSettings';
 import ReportStudents from './ReportStudents';
+import ReportTeaching from './ReportTeaching';
 
 const GROUPS = ['humanities', 'science', 'business'];
 const EMPTY = { id: null, name: '', departments: [] };
@@ -99,6 +100,7 @@ function SchoolReportSetup() {
         <Tab label="Comment slots" />
         <Tab label="Term settings" />
         <Tab label="Students" />
+        <Tab label="Teaching" />
       </Tabs>
 
       {tab === 2 && <ReportGradeBands schoolId={schoolId} />}
@@ -107,6 +109,7 @@ function SchoolReportSetup() {
       {tab === 5 && <ReportList key="slots" schoolId={schoolId} path="comment-slots" label="Comment slot name" maxLen={80} />}
       {tab === 6 && <ReportTermSettings schoolId={schoolId} />}
       {tab === 7 && <ReportStudents schoolId={schoolId} />}
+      {tab === 8 && <ReportTeaching schoolId={schoolId} />}
 
       {tab === 0 && school && (
         <Card sx={card}>
