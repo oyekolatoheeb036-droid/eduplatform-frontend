@@ -44,6 +44,7 @@ import SchoolExamsStudent from './pages/SchoolExamsStudent';
 import SchoolResults from './pages/SchoolResults';
 import SchoolReportSetup from './pages/SchoolReportSetup';
 import SchoolScores from './pages/SchoolScores';
+import SchoolRecords from './pages/SchoolRecords';
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -420,6 +421,11 @@ function App() {
         <Route path="/schools/:schoolId/exams" element={
           <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
             <SchoolExams />
+          </ProtectedRoute>
+        } />
+        <Route path="/schools/:schoolId/records" element={
+          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
+            <SchoolRecords />
           </ProtectedRoute>
         } />
         <Route path="/schools/:schoolId/scores" element={

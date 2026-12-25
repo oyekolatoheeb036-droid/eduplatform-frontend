@@ -156,6 +156,7 @@ function Schools() {
                   <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/exams`)}>Exams</Button>
                   <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/report-setup`)}>Report setup</Button>
                   <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/scores`)}>Scores</Button>
+                  <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/records`)}>Records</Button>
                   <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/members`)}>Members</Button>
                 </>
               )}
@@ -188,6 +189,7 @@ function Schools() {
                   <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/exams`)}>Exams</Button>
                   <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/report-setup`)}>Report setup</Button>
                   <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/scores`)}>Scores</Button>
+                  <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/records`)}>Records</Button>
                   <Button size="small" variant="outlined" sx={outlineBtn} onClick={() => navigate(`/schools/${s.id}/members`)}>Members</Button>
                   <Chip label={`${s.members} members`} size="small" />
                   <Chip label={`Code: ${s.join_code}`} size="small" style={{ backgroundColor: '#fff3e0', color: '#ff6f00', fontWeight: '700' }} />
