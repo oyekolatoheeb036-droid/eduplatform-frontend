@@ -5,7 +5,7 @@ import { Alert, Box, Button, Card, Checkbox, Chip, FormControlLabel, MenuItem, T
 import { API } from '../config';
 import MathText from '../components/MathText';
 
-const EMPTY = { title: '', duration: '60', opens: '', closes: '', shuffle: true, show: 'after_submit', attempts: '1', lockOn: false, leaves: '3', grace: '10' };
+const EMPTY = { title: '', duration: '60', opens: '', closes: '', shuffle: true, show: 'after_submit', attempts: '1', lockOn: false, leaves: '3', grace: '10', subjectId: '', className: '', term: '1', session: '2026/2027', objMax: '', theoryMax: '' };
 const CLASS_LEVELS = ['JSS1', 'JSS2', 'JSS3', 'SS1', 'SS2', 'SS3'];
 const DIFF = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 const NO_QF = { subject: '', class_level: '', topic: '', difficulty: '' };
@@ -72,6 +72,23 @@ function SchoolExams() {
     // eslint-disable-next-line
   }, [schoolId]);
 
+  const [report, setReport] = useState({ subjects: [], classes: [], examMax: null });
+  useEffect(() => {
+    const base = API + '/api/school-report/' + schoolId;
+    Promise.all([
+      axios.get(base + '/subjects', auth()),
+      axios.get(base + '/students', auth()),
+      axios.get(base + '/settings', auth())
+    ])
+      .then(([sub, stu, set]) => setReport({
+        subjects: sub.data,
+        classes: [...new Set(stu.data.map(s => s.class_name).filter(Boolean))],
+        examMax: set.data.exam_max
+      }))
+      .catch(err => show('error', errText(err)));
+    // eslint-disable-next-line
+  }, [schoolId]);
+
   const toggleId = (id) => setIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   const waecTotal = Object.values(picks).reduce((n, c) => n + (Number(c) || 0), 0);
   const total = waecTotal + ids.length;
@@ -99,6 +116,14 @@ function SchoolExams() {
       lock_enabled: form.lockOn,
       max_leaves: Number(form.leaves),
       leave_grace_seconds: Number(form.grace),
+      ...(form.subjectId ? {
+        subject_id: form.subjectId,
+        class_name: form.className,
+        term: Number(form.term),
+        academic_session: form.session,
+        objective_max: form.objMax,
+        theory_max: form.theoryMax
+      } : {}),
       waec_picks,
       school_question_ids: ids,
       change_questions: !!editing && changeQs
@@ -121,7 +146,9 @@ function SchoolExams() {
     setForm({
       title: e.title, duration: String(e.duration_minutes), opens: toLocal(e.opens_at), closes: toLocal(e.closes_at),
       shuffle: e.shuffle, show: e.show_answers, attempts: String(e.max_attempts),
-      lockOn: e.lock_enabled, leaves: String(e.max_leaves), grace: String(e.leave_grace_seconds)
+      lockOn: e.lock_enabled, leaves: String(e.max_leaves), grace: String(e.leave_grace_seconds),
+      subjectId: e.subject_id || '', className: e.class_name || '', term: String(e.term || 1),
+      session: e.academic_session || '2026/2027', objMax: String(e.objective_max ?? ''), theoryMax: String(e.theory_max ?? '')
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -169,6 +196,31 @@ function SchoolExams() {
             <MenuItem value="after_submit">After submit</MenuItem>
             <MenuItem value="after_close">After exam closes</MenuItem>
           </TextField>
+        </Box>
+
+        <Box sx={{ borderTop: '1px solid #EEF0F8', my: 3 }} />
+        <Typography sx={{ fontWeight: 700, color: '#1a237e', mb: 1.5 }}>Report sheet (optional)</Typography>
+        <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 2 }}>
+          <TextField select label="Subject" size="small" value={form.subjectId} onChange={e => setField('subjectId', e.target.value)}>
+            <MenuItem value="">Not linked</MenuItem>
+            {report.subjects.map(s => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+          </TextField>
+          {form.subjectId && (
+            <>
+              <TextField select label="Class" size="small" value={form.className} onChange={e => setField('className', e.target.value)}>
+                {[...new Set([...report.classes, form.className].filter(Boolean))].map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+              </TextField>
+              <TextField select label="Term" size="small" value={form.term} onChange={e => setField('term', e.target.value)}>
+                <MenuItem value="1">First term</MenuItem>
+                <MenuItem value="2">Second term</MenuItem>
+                <MenuItem value="3">Third term</MenuItem>
+              </TextField>
+              <TextField label="Session" size="small" value={form.session} onChange={e => setField('session', e.target.value)} />
+              <TextField label="Objective marks" type="number" size="small" value={form.objMax} onChange={e => setField('objMax', e.target.value)} />
+              <TextField label="Theory marks" type="number" size="small" value={form.theoryMax} onChange={e => setField('theoryMax', e.target.value)}
+                helperText={'Objective + theory = ' + (report.examMax ?? 'exam total')} />
+            </>
+          )}
         </Box>
 
         <Box sx={{ borderTop: '1px solid #EEF0F8', my: 3 }} />
