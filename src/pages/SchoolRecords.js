@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, MenuItem, TextField, Typography } from '@mui/material';
 import { API } from '../config';
+import SignaturePanel from './SignaturePanel';
 import ReportSheet from './ReportSheet';
 
 function SchoolRecords() {
@@ -64,6 +65,7 @@ function SchoolRecords() {
     <Box sx={{ maxWidth: 700, mx: 'auto', p: 2, fontFamily: "'Inter', sans-serif" }}>
       <Button onClick={() => navigate('/schools')}>Back to schools</Button>
       <Typography variant="h5" sx={{ ...heading, my: 1 }}>Student records</Typography>
+      <SignaturePanel schoolId={schoolId} />
       {msg && <Alert severity={msg.type} onClose={() => setMsg(null)} sx={{ mb: 2 }}>{msg.text}</Alert>}
 
       <Card sx={card}>

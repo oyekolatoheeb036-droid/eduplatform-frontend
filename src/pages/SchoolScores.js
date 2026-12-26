@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, MenuItem, TextField, Typography } from '@mui/material';
 import { useAuth } from '../AuthContext';
 import { API } from '../config';
+import SignaturePanel from './SignaturePanel';
 
 function SchoolScores() {
   const { schoolId } = useParams();
@@ -84,6 +85,7 @@ function SchoolScores() {
     <Box sx={{ maxWidth: 700, mx: 'auto', p: 2, fontFamily: "'Inter', sans-serif" }}>
       <Button onClick={() => navigate('/schools')}>Back to schools</Button>
       <Typography variant="h5" sx={{ ...heading, my: 1 }}>Scores</Typography>
+      <SignaturePanel schoolId={schoolId} />
       {msg && <Alert severity={msg.type} onClose={() => setMsg(null)} sx={{ mb: 2 }}>{msg.text}</Alert>}
 
       <Card sx={{ p: 3, borderRadius: 3, mb: 2 }}>

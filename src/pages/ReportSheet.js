@@ -43,20 +43,21 @@ function ReportSheet({ schoolId, rec, student, scale }) {
     setBusy(true);
     const { term, academic_session, class_name, student_id } = rec;
     try {
-      const [school, bands, terms, subjects, record, students] = await Promise.all([
+      const [school, bands, terms, subjects, record, students, signed] = await Promise.all([
         get('/settings'),
         get('/grade-bands'),
         get('/term-settings', { academic_session }),
         get('/subjects'),
         get('/student-records', { student_id, term, academic_session }),
-        get('/students')
+        get('/students'),
+        get('/sheet-signatures', { student_id, term, academic_session })
       ]);
       const offered = subjects.filter(s => !student.department || s.departments.includes(student.department));
       const sheets = await Promise.all(offered.map(s =>
         get('/scores', { class_name, subject_id: s.id, term, academic_session })));
-      const rows = sheets.map(sh => ({ subject: sh.subject.name, ...sh.students.find(x => x.student_id === student_id) }));
+      const rows = sheets.map(sh => ({ subject: sh.subject.name, id: sh.subject.id, ...sh.students.find(x => x.student_id === student_id) }));
       const inClass = students.filter(s => (s.class_name || '').toLowerCase() === (class_name || '').toLowerCase()).length;
-      setData({ school, bands, record, rows, inClass, term: terms.find(t => t.term === term) });
+      setData({ school, bands, record, rows, inClass, signed, term: terms.find(t => t.term === term) });
     } catch (err) {
       setError(err.response?.data?.error || 'Something went wrong.');
     }
@@ -73,7 +74,7 @@ function ReportSheet({ schoolId, rec, student, scale }) {
   );
   if (!data) return button;
 
-  const { school, bands, record, rows, inClass, term } = data;
+  const { school, bands, record, rows, inClass, signed, term } = data;
   const sorted = [...bands].sort((a, b) => b.min_score - a.min_score);
   const grade = (total) => (total == null ? '' : sorted.find(b => total >= b.min_score)?.grade || '');
   const complete = rows.length > 0 && rows.every(r => r.total != null);
@@ -100,7 +101,7 @@ function ReportSheet({ schoolId, rec, student, scale }) {
     ['Examination Score', school.exam_max, r => r.exam_score],
     ['Weighted Average', 100, r => r.total],
     ['Grade', '', r => grade(r.total)],
-    ["Teacher's Signature", '', () => '']
+    ["Teacher's Signature", '', r => signed.subjects[r.id] && <img src={signed.subjects[r.id]} alt="signature" style={{ maxWidth: 48, maxHeight: 28 }} />]
   ];
 
   return (
@@ -165,7 +166,12 @@ function ReportSheet({ schoolId, rec, student, scale }) {
                   <div key={c.slot_id} style={{ marginBottom: 14 }}>
                     <strong>{c.label}'s Comment{i === record.comments.length - 1 ? ', Signature and Stamp' : ' and Signature'}:</strong>
                     <div className="line">{c.comment}</div>
-                    <div style={{ marginTop: 18 }}>Signature{i === record.comments.length - 1 ? ' and Stamp' : ''}: ______________________ &nbsp; Date: ____________</div>
+                    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, minHeight: 36 }}>
+                      <span>Signature{i === record.comments.length - 1 ? ' and Stamp' : ''}:</span>
+                      <span style={{ flex: 1, borderBottom: '1px solid #222' }}>
+                        {signed.comments[c.slot_id] && <img src={signed.comments[c.slot_id]} alt="signature" style={{ maxHeight: 34, maxWidth: 140, display: 'block' }} />}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
