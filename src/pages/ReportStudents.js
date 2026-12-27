@@ -44,7 +44,6 @@ function ReportStudents({ schoolId }) {
   return (
     <>
       {msg && <Alert severity={msg.type} onClose={() => setMsg(null)} sx={{ mb: 2 }}>{msg.text}</Alert>}
-      {students && students.length === 0 && <Typography>No students have joined this school yet.</Typography>}
       {(students || []).map(s => (
         <Card key={s.user_id} sx={{ p: 2, borderRadius: 3, mb: 1 }}>
           <Typography sx={{ fontWeight: 700 }}>{s.name}</Typography>

@@ -53,14 +53,14 @@ function ReportList({ schoolId, path, label, maxLen }) {
       <Card sx={{ p: 3, borderRadius: 3, mb: 2 }}>
         <TextField fullWidth label={label} value={name} onChange={e => setName(e.target.value)}
           inputProps={{ maxLength: maxLen }} sx={{ mb: 2 }} />
-        <Button variant="contained" onClick={save}>{editId ? 'Save' : 'Add'}</Button>
+        <Button variant="contained" onClick={save}>{editId ? 'Save' : path === 'traits' ? 'Add behaviour rating' : 'Add comment section'}</Button>
         {editId && <Button onClick={reset} sx={{ ml: 1 }}>Cancel</Button>}
       </Card>
 
       {items.length === 0 && <Typography>Nothing added yet.</Typography>}
       {items.map((item, i) => (
-        <Card key={item.id} sx={{ p: 2, borderRadius: 3, mb: 1, opacity: item.active ? 1 : 0.55 }}>
-          <Typography sx={{ fontWeight: 700 }}>{item.name}{item.active ? '' : ' (hidden)'}</Typography>
+        <Card key={item.id} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, px: 2, py: 0.5, borderRadius: 2, mb: 0.5, opacity: item.active ? 1 : 0.55 }}>
+          <Typography sx={{ fontWeight: 700, flex: 1, minWidth: 150 }}>{item.name}{item.active ? '' : ' (hidden)'}</Typography>
           <Box>
             <Button size="small" disabled={i === 0} onClick={() => moveUp(i)}>Move up</Button>
             <Button size="small" onClick={() => { setEditId(item.id); setName(item.name); }}>Rename</Button>
