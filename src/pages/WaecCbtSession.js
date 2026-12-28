@@ -274,6 +274,7 @@ export default function WaecCbtSession() {
     return page(
       <>
         <div className="nf-badge" style={{ alignSelf: 'flex-start' }}><CheckCircleIcon fontSize="small" />Your result</div>
+        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/waec'))}>← Back</button>
         <h1>Score: {results.score} / {results.total}</h1>
         {results.submit_reason === 'time_up' && <Alert severity="info">Submitted because time ran out.</Alert>}
         {results.submit_reason === 'left_page' && <Alert severity="warning">Submitted because you left the page too often.</Alert>}

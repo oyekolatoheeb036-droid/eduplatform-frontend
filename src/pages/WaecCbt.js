@@ -12,7 +12,7 @@ import { API } from '../config';
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 const BASE = `${API}/api/waec/cbt`;
 
-const css = `
+export const css = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap');
 .nf { background:#f7f8fc; min-height:100vh; color:#171a33; font-family:'Figtree',sans-serif; }
 .nf-wrap { max-width:1120px; margin:0 auto; padding:32px 20px 56px; }
@@ -140,8 +140,10 @@ export default function WaecCbt() {
     <div className="nf">
       <style>{css}</style>
       <div className="nf-wrap nf-narrow">
+        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/waec'))}>← Back</button>
         <div className="nf-badge"><ComputerIcon fontSize="small" />WAEC CBT</div>
         <h1>CBT practice</h1>
+        <button className="nf-btn ghost" style={{ marginTop: 14 }} onClick={() => navigate('/waec/cbt/history')}>My scores</button>
         <p style={{ marginTop: 12 }}>Practise under exam conditions with a timer, just like the real thing.</p>
 
         {loading ? (
