@@ -32,6 +32,7 @@ import LiveQuiz from './pages/LiveQuiz';
 import WaecPractice from './pages/WaecPractice';
 import WaecHome from './pages/WaecHome';
 import WaecCbt from './pages/WaecCbt';
+import WaecCbtHistory from './pages/WaecCbtHistory';
 import WaecCbtSession from './pages/WaecCbtSession';
 import WaecQuestion from './pages/WaecQuestion';
 import WaecObjective from './pages/WaecObjective';
@@ -289,6 +290,7 @@ function App() {
         <Route path="/waec/objective" element={guard(<WaecObjective />)} />
         <Route path="/waec/objective/question/:id" element={guard(<WaecObjectiveQuestion />)} />
         <Route path="/waec/cbt" element={guard(<WaecCbt />)} />
+        <Route path="/waec/cbt/history" element={guard(<WaecCbtHistory />)} />
         <Route path="/waec/cbt/:sessionId" element={guard(<WaecCbtSession />)} />
         <Route path="/waec" element={guard(<WaecHome />)} />
         <Route path="/waec/theory" element={guard(<WaecPractice />)} />

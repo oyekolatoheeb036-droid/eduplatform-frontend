@@ -77,6 +77,8 @@ function Dashboard() {
   const [quizResults, setQuizResults] = useState([]);
   const [quizMeta, setQuizMeta] = useState({});
   const [progress, setProgress] = useState({});
+  const [cbt, setCbt] = useState([]);
+  const cbtPct = r => (r.total ? Math.round((r.score * 100) / r.total) : 0);
   const navigate = useNavigate();
   const { user } = useAuth();
   const student_id = user?.id;
@@ -85,6 +87,10 @@ function Dashboard() {
   useEffect(() => {
     if (!student_id) return;
     const auth = { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } };
+
+    axios.get(`${API}/api/waec/cbt`, auth)
+      .then(res => setCbt(res.data))
+      .catch(err => console.log(err));
 
     axios.get(`${API}/api/enrollments/${student_id}`, auth)
       .then(res => {
@@ -179,6 +185,33 @@ function Dashboard() {
               </div>
             </div>
           ))}
+        </div>
+
+        <div className="nf-head">
+          <h2><AssessmentIcon />My CBT</h2>
+          <button className="nf-btn ghost" onClick={() => navigate('/waec/cbt/history')}>View all</button>
+        </div>
+        <div className="nf-card">
+          <div className="nf-body">
+            {cbt.length === 0 ? (
+              <p>No WAEC CBT practice finished yet.</p>
+            ) : (
+              <>
+                <div className="nf-row">
+                  <span><span className="nf-num">{cbt.length}</span> practices</span>
+                  <span><span className="nf-num">{Math.round(cbt.reduce((s, r) => s + cbtPct(r), 0) / cbt.length)}%</span> average</span>
+                  <span><span className="nf-num">{Math.max(...cbt.map(cbtPct))}%</span> best</span>
+                </div>
+                {cbt.slice(0, 3).map(r => (
+                  <div className="nf-row" key={r.id}>
+                    <span className="nf-clamp">{r.mode === 'topic' ? (r.topics || []).join(', ') : 'Full paper'} ({new Date(r.submitted_at).toLocaleDateString('en-NG')})</span>
+                    <b>{r.score} / {r.total}</b>
+                  </div>
+                ))}
+              </>
+            )}
+            <button className="nf-btn" onClick={() => navigate('/waec/cbt')}><PlayArrowIcon fontSize="small" />Practise CBT</button>
+          </div>
         </div>
 
         <div className="nf-head"><h2><CalculateIcon />Maths tools</h2></div>
