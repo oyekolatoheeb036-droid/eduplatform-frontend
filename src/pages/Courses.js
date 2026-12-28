@@ -1,380 +1,184 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Box, Typography, Grid, Button, Chip, Alert, useMediaQuery, useTheme } from '@mui/material';
+import { Alert } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import PeopleIcon from '@mui/icons-material/People';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
-import StarIcon from '@mui/icons-material/Star';
+import SearchIcon from '@mui/icons-material/Search';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import VerifiedIcon from '@mui/icons-material/Verified';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import AddIcon from '@mui/icons-material/Add';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 
-const courseColors = [
-  { bg: 'linear-gradient(135deg, #1a237e, #283593)', emoji: '📐' },
-  { bg: 'linear-gradient(135deg, #006064, #00838f)', emoji: '🔢' },
-  { bg: 'linear-gradient(135deg, #4a148c, #6a1b9a)', emoji: '📊' },
-  { bg: 'linear-gradient(135deg, #b71c1c, #c62828)', emoji: '🧮' },
-  { bg: 'linear-gradient(135deg, #1b5e20, #2e7d32)', emoji: '📈' },
-  { bg: 'linear-gradient(135deg, #e65100, #ef6c00)', emoji: '🎯' },
-];
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
+const auth = () => ({ headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+const tags = ['Algebra', 'Calculus', 'WAEC Maths', 'JAMB Prep', 'Statistics', 'Geometry'];
+const symbols = ['+ − × ÷', 'x² + y²', '∫ dx', 'π r²', 'Σ n', '△ ∠'];
+
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap');
+.nf { background:#f7f8fc; min-height:100vh; color:#171a33; font-family:'Figtree',sans-serif; }
+.nf-wrap { max-width:1120px; margin:0 auto; padding:32px 20px 56px; }
+.nf h1, .nf h2, .nf h3, .nf .nf-num { font-family:'Bricolage Grotesque',sans-serif; margin:0; }
+.nf h1 { font-size:clamp(30px,4vw,44px); line-height:1.1; }
+.nf h2 { font-size:25px; }
+.nf h3 { font-size:19px; }
+.nf p { margin:0; line-height:1.55; color:#575c78; }
+.nf-top { display:grid; grid-template-columns:1.1fr 1fr; gap:24px; align-items:center; }
+.nf-next { background:#202973; border-radius:24px; padding:28px; }
+.nf-next h2, .nf-next p { color:#fff; }
+.nf-next p { margin:8px 0 20px; }
+.nf-badge { display:inline-flex; align-items:center; gap:8px; background:#fdf3e2; color:#202973; font-weight:700; border-radius:999px; padding:7px 16px; margin-bottom:16px; }
+.nf h2 { display:flex; align-items:center; gap:10px; }
+.nf-stat { display:flex; align-items:center; gap:10px; }
+.nf-stat svg { font-size:30px; color:#ed772f; }
+.nf-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; font:700 15px 'Figtree',sans-serif; border:2px solid #202973; background:#202973; color:#fff; border-radius:12px; padding:11px 20px; cursor:pointer; }
+.nf-btn.orange { background:#ed772f; border-color:#ed772f; color:#171a33; }
+.nf-btn.ghost { background:transparent; color:#202973; }
+.nf-btn:focus-visible { outline:3px solid #ed772f; outline-offset:3px; }
+.nf-stats { display:flex; flex-wrap:wrap; gap:12px 44px; margin:28px 0 40px; padding:18px 0; border-top:1px solid #dfe2ef; border-bottom:1px solid #dfe2ef; }
+.nf-num { font-size:28px; font-weight:800; color:#202973; }
+.nf-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:40px 0 18px; }
+.nf-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:22px; }
+.nf-card { background:#fff; border:1px solid #e6e8f2; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; }
+.nf-art { height:112px; background:#fdf3e2; display:flex; align-items:center; justify-content:center; font:800 40px 'Bricolage Grotesque',sans-serif; color:#202973; }
+.nf-body { padding:20px; display:flex; flex-direction:column; gap:14px; flex:1; }
+.nf-clamp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.nf-progress { display:flex; align-items:center; gap:12px; margin-top:auto; font-weight:600; }
+.nf-ring { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.nf-ring span { width:40px; height:40px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+.nf-row { display:flex; justify-content:space-between; gap:12px; }
+/* 3D depth and motion */
+.nf-btn { box-shadow:0 5px 0 #11173f, 0 10px 18px rgba(32,41,115,.25); transition:transform .12s, box-shadow .12s; }
+.nf-btn.orange { box-shadow:0 5px 0 #a94d12, 0 12px 22px rgba(0,0,0,.3); animation:nf-bounce 2.4s ease-in-out infinite; }
+.nf-btn.ghost { background:#fff; box-shadow:0 5px 0 #202973, 0 10px 18px rgba(32,41,115,.15); }
+.nf-btn:hover { animation:nf-bounce .6s ease; }
+.nf-btn:active { animation:none; transform:translateY(5px); box-shadow:0 0 0 transparent; }
+.nf-next { box-shadow:0 8px 0 #121848, 0 22px 36px rgba(32,41,115,.28); }
+.nf-card { box-shadow:0 6px 0 #dadded, 0 14px 28px rgba(32,41,115,.10); transition:transform .2s, box-shadow .2s; }
+.nf-card:hover { transform:translateY(-6px); box-shadow:0 10px 0 #d2d6ea, 0 24px 36px rgba(32,41,115,.16); }
+@keyframes nf-bounce { 0%,60%,100% { transform:translateY(0); } 70% { transform:translateY(-8px); } 80% { transform:translateY(0); } 90% { transform:translateY(-4px); } }
+@media (prefers-reduced-motion:reduce) { .nf *, .nf-btn:hover { animation:none !important; transition:none !important; } }
+@media (max-width:760px) { .nf-top { grid-template-columns:1fr; } }
+.nf-search { display:flex; align-items:center; gap:10px; max-width:600px; margin-top:22px; padding:12px 16px; background:#fff; border:2px solid #202973; border-radius:14px; box-shadow:0 5px 0 #202973; }
+.nf-search input { flex:1; min-width:0; border:0; outline:0; font:400 16px 'Figtree',sans-serif; }
+.nf-search:focus-within { border-color:#ed772f; }
+.nf-tags { display:flex; flex-wrap:wrap; gap:14px; margin-top:22px; }
+.nf-btn.ghost.on { background:#ed772f; border-color:#ed772f; color:#171a33; box-shadow:0 5px 0 #a94d12; }
+.nf-meta { display:flex; flex-wrap:wrap; gap:16px; margin-top:auto; font-weight:600; }
+.nf-meta span, .nf-enrolled { display:inline-flex; align-items:center; gap:6px; }
+.nf-enrolled { color:#1b6b2a; font-weight:700; }
+`;
 
 function Courses() {
   const [courses, setCourses] = useState([]);
-  const [filtered, setFiltered] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('success');
-  const [enrolledCourses, setEnrolledCourses] = useState([]);
+  const [enrolled, setEnrolled] = useState([]);
   const navigate = useNavigate();
   const { user } = useAuth();
   const student_id = user?.id;
 
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const isTablet = useMediaQuery(theme.breakpoints.down('md'));
-
-  const horizontalPadding = isMobile ? '16px' : isTablet ? '32px' : '60px';
-  const headerVerticalPadding = isMobile ? '30px' : '50px';
-  const contentVerticalPadding = isMobile ? '24px' : '40px';
-
   useEffect(() => {
-    axios.get('https://eduplatform-api-pol1.onrender.com/api/courses')
-      .then(res => {
-        setCourses(res.data);
-        setFiltered(res.data);
-      })
-      .catch(err => console.log(err));
+    axios.get(`${API}/api/courses`)
+      .then(res => setCourses(res.data))
+      .catch(() => { setMessageType('error'); setMessage('Could not load courses. Please refresh the page.'); })
+      .finally(() => setLoading(false));
 
     if (student_id) {
-      axios.get((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + `/api/enrollments/${student_id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } })
-        .then(res => setEnrolledCourses(res.data.map(c => c.id)))
+      axios.get(`${API}/api/enrollments/${student_id}`, auth())
+        .then(res => setEnrolled(res.data.map(c => c.id)))
         .catch(err => console.log(err));
     }
   }, [student_id]);
 
-  const handleSearch = (value) => {
-    setSearch(value);
-    const query = value.toLowerCase();
-    setFiltered(courses.filter(c =>
-      c.title.toLowerCase().includes(query) ||
-      c.description?.toLowerCase().includes(query)
-    ));
-  };
+  const query = search.toLowerCase();
+  const filtered = courses.filter(c =>
+    c.title.toLowerCase().includes(query) || c.description?.toLowerCase().includes(query)
+  );
 
-  const handleEnroll = async (course_id) => {
+  const enroll = async (course_id) => {
+    if (!user) {
+      setMessageType('error');
+      setMessage('Please log in first to enrol in a course.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     try {
-      if (!user) {
-        setMessageType('error');
-        setMessage('Please login first to enroll in a course!');
-        return;
-      }
-      await axios.post((process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com') + '/api/enrollments', { student_id, course_id }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+      await axios.post(`${API}/api/enrollments`, { student_id, course_id }, auth());
       setMessageType('success');
-      setMessage('Successfully enrolled in the course! 🎉');
-      setEnrolledCourses(prev => [...prev, course_id]);
+      setMessage('You are now enrolled in this course.');
+      setEnrolled(prev => [...prev, course_id]);
     } catch (err) {
       setMessageType('error');
-      setMessage(err.response?.data?.error || 'Enrollment failed. Try again.');
+      setMessage(err.response?.data?.error || 'Enrolment failed. Try again.');
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const isEnrolled = (course_id) => enrolledCourses.includes(course_id);
-
   return (
-    <Box style={{ background: '#fafafa', minHeight: '100vh', fontFamily: "'Inter', sans-serif" }}>
+    <div className="nf">
+      <style>{css}</style>
+      <div className="nf-wrap">
+        <div className="nf-badge"><MenuBookIcon fontSize="small" />Courses</div>
+        <h1>Find your maths course</h1>
+        <p style={{ marginTop: 12 }}>Free courses to help you prepare for WAEC and JAMB.</p>
 
-      {/* Header */}
-      <Box style={{
-        background: 'white',
-        padding: `${headerVerticalPadding} ${horizontalPadding}`,
-        borderBottom: '1px solid #f0f0f0',
-        position: 'relative', overflow: 'hidden'
-      }}>
-        {/* Decorative circles */}
-        <Box style={{ position: 'absolute', top: '-60px', right: '-60px', width: '320px', height: '320px', borderRadius: '50%', background: 'linear-gradient(135deg, #e8eaf6, #e3f2fd)', opacity: 0.7 }} />
-        <Box style={{ position: 'absolute', bottom: '-80px', right: '250px', width: '200px', height: '200px', borderRadius: '50%', background: '#fff3e0', opacity: 0.6 }} />
+        <label className="nf-search">
+          <SearchIcon />
+          <input aria-label="Search courses" placeholder="Search, for example Algebra" value={search}
+            onChange={e => setSearch(e.target.value)} />
+        </label>
+        <div className="nf-tags">
+          {tags.map(tag => (
+            <button key={tag} className={search === tag ? 'nf-btn ghost on' : 'nf-btn ghost'}
+              aria-pressed={search === tag} onClick={() => setSearch(search === tag ? '' : tag)}>
+              {tag}
+            </button>
+          ))}
+        </div>
 
-        <Box style={{ position: 'relative', maxWidth: '700px' }}>
-          <Box style={{
-            display: 'inline-flex', alignItems: 'center', gap: '8px',
-            backgroundColor: '#fff3e0', border: '1px solid #ff6f00',
-            borderRadius: '30px', padding: '6px 16px', marginBottom: '16px'
-          }}>
-            <Typography variant="body2" style={{ color: '#ff6f00', fontWeight: '600' }}>
-              🇳🇬 Designed for Nigerian Students
-            </Typography>
-          </Box>
+        {message && <Alert severity={messageType} style={{ marginTop: 24 }} onClose={() => setMessage('')}>{message}</Alert>}
 
-          <Typography style={{
-            fontWeight: '800', marginBottom: '10px', color: '#0a0a0a',
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: isMobile ? '26px' : isTablet ? '32px' : '42px',
-            lineHeight: '1.2'
-          }}>
-            Find Your Perfect{' '}
-            <span style={{
-              background: 'linear-gradient(135deg, #1a237e, #0288d1)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}>Mathematics</span>{' '}
-            Course
-          </Typography>
+        <div className="nf-head">
+          <h2><MenuBookIcon />{loading ? 'Loading courses...' : `${filtered.length} course${filtered.length === 1 ? '' : 's'}`}</h2>
+        </div>
+        {!loading && filtered.length === 0 && <p>No courses found. Try another word or clear the search.</p>}
 
-          <Typography variant="h6" style={{ color: '#666', marginBottom: '24px', fontWeight: '400', fontSize: isMobile ? '14px' : '16px' }}>
-            Expert-led courses helping Nigerian students pass WAEC, JAMB and build real STEM skills
-          </Typography>
-
-          {/* Search Bar */}
-          <Box style={{
-            display: 'flex', alignItems: 'center', gap: '10px',
-            background: 'white', border: '2px solid #e0e0e0',
-            borderRadius: '16px', padding: '8px 8px 8px 16px',
-            maxWidth: '600px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)'
-          }}>
-            <Typography style={{ fontSize: '20px', flexShrink: 0 }}>🔍</Typography>
-            <input
-              placeholder="Search e.g Algebra, Calculus, WAEC Maths..."
-              value={search}
-              onChange={e => handleSearch(e.target.value)}
-              style={{
-                flex: 1, border: 'none', outline: 'none',
-                fontSize: '15px', color: '#333',
-                fontFamily: "'Inter', sans-serif",
-                background: 'transparent',
-                minWidth: 0
-              }}
-            />
-            <Button variant="contained"
-              style={{
-                backgroundColor: '#1a237e', borderRadius: '10px',
-                padding: isMobile ? '8px 12px' : '10px 16px',
-                fontWeight: '700',
-                textTransform: 'none',
-                fontSize: isMobile ? '13px' : '15px',
-                flexShrink: 0, whiteSpace: 'nowrap',
-                boxShadow: 'none'
-              }}>
-              Search
-            </Button>
-          </Box>
-
-          {/* Quick Tags */}
-          <Box style={{ display: 'flex', gap: '8px', marginTop: '16px', flexWrap: 'wrap' }}>
-            {['Algebra', 'Calculus', 'WAEC Maths', 'JAMB Prep', 'Statistics', 'Geometry'].map(tag => (
-              <Chip key={tag} label={tag}
-                onClick={() => handleSearch(tag)}
-                style={{
-                  cursor: 'pointer', backgroundColor: search === tag ? '#1a237e' : '#f5f5f5',
-                  color: search === tag ? 'white' : '#333',
-                  border: '1px solid #e0e0e0', fontWeight: '500',
-                  transition: 'all 0.2s',
-                  fontSize: isMobile ? '12px' : '13px'
-                }}
-              />
-            ))}
-          </Box>
-        </Box>
-      </Box>
-
-      {/* Content */}
-      <Box style={{ padding: `${contentVerticalPadding} ${horizontalPadding}` }}>
-        {message && (
-          <Alert severity={messageType} style={{ marginBottom: '25px', borderRadius: '10px' }} onClose={() => setMessage('')}>
-            {message}
-          </Alert>
-        )}
-
-        <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <Box>
-            <Typography style={{ fontWeight: '800', color: '#0a0a0a', fontSize: isMobile ? '18px' : '24px', fontFamily: "'Space Grotesk', sans-serif" }}>
-              {filtered.length} Course{filtered.length !== 1 ? 's' : ''} Available
-            </Typography>
-            <Typography variant="body2" style={{ color: '#999', marginTop: '4px' }}>
-              All courses are free to enroll
-            </Typography>
-          </Box>
-        </Box>
-
-        {filtered.length === 0 ? (
-          <Box style={{ textAlign: 'center', padding: isMobile ? '40px 16px' : '80px' }}>
-            <Typography style={{ fontSize: '60px', marginBottom: '20px' }}>🔍</Typography>
-            <Typography variant="h5" style={{ color: '#333', marginBottom: '10px', fontWeight: '700' }}>
-              No courses found
-            </Typography>
-            <Typography variant="body1" style={{ color: '#999' }}>
-              Try searching with different keywords
-            </Typography>
-          </Box>
-        ) : (
-          <Grid container spacing={isMobile ? 2 : 3}>
-            {filtered.map((course, index) => {
-              const colorScheme = courseColors[index % courseColors.length];
-              return (
-                <Grid item xs={12} sm={6} md={4} key={course.id}>
-                  <Box style={{
-                    borderRadius: '20px', overflow: 'hidden',
-                    background: 'white', height: '100%',
-                    boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
-                    border: '1px solid #f0f0f0',
-                    transition: 'all 0.3s ease',
-                    display: 'flex', flexDirection: 'column'
-                  }}
-                    onMouseEnter={e => {
-                      e.currentTarget.style.transform = 'translateY(-8px)';
-                      e.currentTarget.style.boxShadow = '0 20px 50px rgba(0,0,0,0.12)';
-                    }}
-                    onMouseLeave={e => {
-                      e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.06)';
-                    }}>
-
-                    {/* Course Banner */}
-                    <Box style={{
-                      background: colorScheme.bg,
-                      padding: '24px 20px',
-                      position: 'relative', minHeight: '130px',
-                      display: 'flex', flexDirection: 'column',
-                      justifyContent: 'space-between'
-                    }}>
-                      <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <Box style={{
-                          width: '46px', height: '46px', borderRadius: '12px',
-                          background: 'rgba(255,255,255,0.15)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '22px'
-                        }}>
-                          {colorScheme.emoji}
-                        </Box>
-                        {isEnrolled(course.id) && (
-                          <Chip label="✅ Enrolled" size="small"
-                            style={{ backgroundColor: '#4caf50', color: 'white', fontWeight: '700' }} />
-                        )}
-                      </Box>
-
-                      <Box>
-                        <Chip label="Mathematics" size="small"
-                          style={{
-                            backgroundColor: 'rgba(255,255,255,0.2)',
-                            color: 'white', fontWeight: '600',
-                            marginBottom: '8px', fontSize: '11px'
-                          }} />
-                        <Typography style={{
-                          color: 'white', fontWeight: '800',
-                          fontSize: '17px', lineHeight: '1.3',
-                          fontFamily: "'Space Grotesk', sans-serif"
-                        }}>
-                          {course.title}
-                        </Typography>
-                      </Box>
-                    </Box>
-
-                    {/* Card Body */}
-                    <Box style={{ padding: '16px 20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                      <Typography variant="body2" style={{
-                        color: '#666', marginBottom: '12px',
-                        lineHeight: '1.6', flex: 1
-                      }}>
-                        {course.description || 'Learn mathematics with structured lessons and interactive quizzes designed for Nigerian students.'}
-                      </Typography>
-
-                      {/* Course Stats */}
-                      <Box style={{
-                        display: 'grid', gridTemplateColumns: '1fr 1fr',
-                        gap: '8px', marginBottom: '14px',
-                        padding: '10px', background: '#fafafa',
-                        borderRadius: '10px'
-                      }}>
-                        <Box style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <StarIcon style={{ fontSize: '14px', color: '#ff6f00' }} />
-                          <Typography variant="caption" style={{ fontWeight: '700', color: '#333' }}>4.8 Rating</Typography>
-                        </Box>
-                        <Box style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <PeopleIcon style={{ fontSize: '14px', color: '#666' }} />
-                          <Typography variant="caption" style={{ color: '#666' }}>120 students</Typography>
-                        </Box>
-                        <Box style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <MenuBookIcon style={{ fontSize: '14px', color: '#666' }} />
-<Typography variant="caption" style={{ color: '#666' }}>{course.lesson_count} lessons</Typography>                        </Box>
-                        <Box style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <AccessTimeIcon style={{ fontSize: '14px', color: '#666' }} />
-<Typography variant="caption" style={{ color: '#666' }}>{course.total_duration} hrs</Typography>                        </Box>
-                      </Box>
-
-                      {/* Instructor */}
-                      <Box style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                        <Box style={{
-                          width: '28px', height: '28px', borderRadius: '50%',
-                          background: colorScheme.bg,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          color: 'white', fontSize: '12px', fontWeight: '700'
-                        }}>T</Box>
-                        <Typography variant="caption" style={{ color: '#666' }}>
-                          By <span style={{ fontWeight: '700', color: '#333' }}>Nairafame Instructor</span>
-                        </Typography>
-                        <VerifiedIcon style={{ fontSize: '14px', color: '#0288d1' }} />
-                      </Box>
-
-                      {/* Free Badge */}
-                      <Box style={{
-                        display: 'flex', alignItems: 'center',
-                        justifyContent: 'space-between', marginBottom: '12px'
-                      }}>
-                        <Box>
-                          <Typography style={{ fontWeight: '800', color: '#4caf50', fontSize: '20px' }}>
-                            FREE
-                          </Typography>
-                          <Typography variant="caption" style={{ color: '#999' }}>
-                            Limited time offer
-                          </Typography>
-                        </Box>
-                        <Chip label="🏆 Certificate" size="small"
-                          style={{ backgroundColor: '#fff3e0', color: '#ff6f00', fontWeight: '600' }} />
-                      </Box>
-
-                      {/* Buttons */}
-                      {isEnrolled(course.id) ? (
-                        <Button fullWidth variant="contained"
-                          onClick={() => navigate(`/courses/${course.id}/lessons`)}
-                          style={{
-                            background: colorScheme.bg,
-                            borderRadius: '10px', padding: '11px',
-                            fontWeight: '700', textTransform: 'none',
-                            fontSize: '15px', boxShadow: 'none'
-                          }}>
-                          Continue Learning →
-                        </Button>
-                      ) : (
-                        <Box style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                          <Button fullWidth variant="contained"
-                            onClick={() => handleEnroll(course.id)}
-                            style={{
-                              background: colorScheme.bg,
-                              borderRadius: '10px', padding: '11px',
-                              fontWeight: '700', textTransform: 'none',
-                              fontSize: '15px', boxShadow: 'none'
-                            }}>
-                            Enroll Free →
-                          </Button>
-                          <Button fullWidth variant="outlined"
-                            onClick={() => navigate(`/courses/${course.id}/lessons`)}
-                            style={{
-                              borderColor: '#e0e0e0', color: '#666',
-                              borderRadius: '10px', padding: '9px',
-                              fontWeight: '600', textTransform: 'none'
-                            }}>
-                            Preview Course
-                          </Button>
-                        </Box>
-                      )}
-                    </Box>
-                  </Box>
-                </Grid>
-              );
-            })}
-          </Grid>
-        )}
-      </Box>
-    </Box>
+        <div className="nf-grid">
+          {filtered.map((course, i) => {
+            const joined = enrolled.includes(course.id);
+            const open = () => navigate(`/courses/${course.id}/lessons`);
+            return (
+              <div className="nf-card" key={course.id}>
+                <div className="nf-art" aria-hidden="true">{symbols[i % symbols.length]}</div>
+                <div className="nf-body">
+                  {joined && <span className="nf-enrolled"><CheckCircleIcon fontSize="small" />Enrolled</span>}
+                  <h3>{course.title}</h3>
+                  <p className="nf-clamp">{course.description || 'Structured lessons and quizzes in mathematics.'}</p>
+                  <div className="nf-meta">
+                    <span><MenuBookIcon fontSize="small" />{course.lesson_count ?? 0} lessons</span>
+                    {course.total_duration && <span><AccessTimeIcon fontSize="small" />{course.total_duration} hrs</span>}
+                    <span>Free</span>
+                  </div>
+                  {joined ? (
+                    <button className="nf-btn" onClick={open}><PlayArrowIcon fontSize="small" />Continue learning</button>
+                  ) : (
+                    <>
+                      <button className="nf-btn" onClick={() => enroll(course.id)}><AddIcon fontSize="small" />Enrol free</button>
+                      <button className="nf-btn ghost" onClick={open}><VisibilityIcon fontSize="small" />Preview course</button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
