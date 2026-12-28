@@ -20,6 +20,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import { InlineMath, BlockMath } from 'react-katex';
 import 'katex/dist/katex.min.css';
+import './Lessons.css';
 
 const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
 
@@ -627,6 +628,7 @@ function Lessons() {
       <Box style={{ flex: 1, padding: '0 20px', overflowY: 'auto' }}>
         {lessons.map((lesson, index) => (
           <Box key={lesson.id}
+          className={selectedLesson?.id === lesson.id ? 'nf-item on' : 'nf-item'}
             onClick={() => { setSelectedLesson(lesson); setMessage(''); if (isMobile) setSidebarOpen(false); }}
             style={{ padding: '10px 12px', borderRadius: '10px', marginBottom: '8px', cursor: 'pointer', backgroundColor: selectedLesson?.id === lesson.id ? 'rgba(255,255,255,0.2)' : 'transparent', borderLeft: `3px solid ${isCompleted(lesson.id) ? '#4caf50' : 'rgba(255,255,255,0.3)'}`, transition: 'background 0.2s' }}>
             <Box style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -643,6 +645,7 @@ function Lessons() {
             <Typography style={{ fontWeight: '800', fontSize: '13px', opacity: 0.6, marginBottom: '10px', letterSpacing: '0.5px', ...bodyFont }}>SECTIONS</Typography>
             {sections.map(section => (
               <Box key={section.id}
+              className={selectedSection?.id === section.id ? 'nf-item on' : 'nf-item'}
                 onClick={() => { setSelectedSection(section); if (isMobile) setSidebarOpen(false); }}
                 style={{ padding: '10px 12px', borderRadius: '10px', marginBottom: '6px', cursor: 'pointer', backgroundColor: selectedSection?.id === section.id ? 'rgba(255,255,255,0.2)' : 'transparent', borderLeft: `3px solid ${getSectionColor(section.type)}`, transition: 'background 0.2s' }}>
                 <Typography variant="body2" style={{ fontWeight: '700', fontSize: '12px', ...fontStyle }}>{getSectionLabel(section.type)}</Typography>
@@ -657,8 +660,8 @@ function Lessons() {
   );
 
   return (
-    <Box style={{ display: 'flex', minHeight: '100vh', background: '#fafafa', ...bodyFont }}>
-      {!isMobile && (
+    <Box className="nf-lessons" style={{ display: 'flex', minHeight: '100vh', background: '#fafafa', ...bodyFont }}>
+  {!isMobile && (
         <Box style={{ width: '280px', minWidth: '280px', flexShrink: 0 }}>
           {sidebarContent}
         </Box>

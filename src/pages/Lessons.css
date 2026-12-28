@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap');
+
+.nf-lessons { background: #f7f8fc !important; }
+
+.nf-lessons .MuiTypography-root,
+.nf-lessons .MuiButton-root,
+.nf-lessons .MuiChip-root,
+.nf-lessons .MuiInputBase-root { font-family: 'Figtree', sans-serif !important; }
+.nf-lessons .MuiTypography-h5,
+.nf-lessons .MuiTypography-h6,
+.nf-lessons .MuiCardContent-root > .MuiTypography-root { font-family: 'Bricolage Grotesque', sans-serif !important; }
+
+.nf-lessons .MuiCard-root {
+  box-shadow: 0 7px 0 #dadded, 0 18px 34px rgba(32, 41, 115, .12) !important;
+}
+
+.nf-lessons .MuiButton-contained,
+.nf-lessons .MuiButton-outlined {
+  border-radius: 12px !important;
+  box-shadow: 0 5px 0 rgba(17, 23, 63, .45), 0 10px 16px rgba(32, 41, 115, .18) !important;
+  transition: transform .12s, box-shadow .12s;
+}
+.nf-lessons .MuiButton-contained:hover,
+.nf-lessons .MuiButton-outlined:hover { animation: nf-bounce .6s ease; }
+.nf-lessons .MuiButton-contained:active,
+.nf-lessons .MuiButton-outlined:active {
+  animation: none;
+  transform: translateY(5px);
+  box-shadow: none !important;
+}
+
+.nf-item:hover { background-color: rgba(255, 255, 255, .12) !important; }
+.nf-item.on {
+  background-color: #ed772f !important;
+  color: #171a33;
+  box-shadow: 0 4px 0 #a94d12;
+}
+.nf-item.on svg { color: #171a33 !important; }
+
+@keyframes nf-bounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+  70% { transform: translateY(1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-lessons * { animation: none !important; transition: none !important; }
+}
+@media (min-width: 769px) {
+  .nf-lessons > div:first-child {
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    align-self: flex-start;
+  }
+}
