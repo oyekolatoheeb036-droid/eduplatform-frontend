@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Container, Typography, Box, Paper, Chip, CircularProgress, Alert, Button, LinearProgress,
 } from '@mui/material';
@@ -20,6 +20,9 @@ function authHeader() {
 export default function WaecObjectiveSession() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
+  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const base = isJamb ? '/jamb' : '/waec/objective';
+  const backLabel = isJamb ? 'Back to JAMB Practice' : 'Back to objective questions';
   const [progress, setProgress] = useState(null);
   const [q, setQ] = useState(null);
   const [picked, setPicked] = useState(null);
@@ -46,7 +49,7 @@ export default function WaecObjectiveSession() {
         });
         if (cancelled) return;
         if (res.data.status === 'finished' || !res.data.current_question_id) {
-          navigate(`/waec/objective/results/${sessionId}`, { replace: true });
+          navigate(`${base}/results/${sessionId}`, { replace: true });
           return;
         }
         setProgress(res.data);
@@ -61,7 +64,7 @@ export default function WaecObjectiveSession() {
     return () => {
       cancelled = true;
     };
-  }, [sessionId, navigate, loadQuestion]);
+  }, [sessionId, navigate, loadQuestion, base]);
 
   const choose = async (letter) => {
     if (result || busy) return;
@@ -87,7 +90,7 @@ export default function WaecObjectiveSession() {
 
   const goNext = async () => {
     if (result.finished || !result.next_question_id) {
-      navigate(`/waec/objective/results/${sessionId}`);
+      navigate(`${base}/results/${sessionId}`);
       return;
     }
     setBusy(true);
@@ -105,7 +108,7 @@ export default function WaecObjectiveSession() {
     if (!window.confirm('End practice now? Questions you have not answered will count as skipped.')) return;
     try {
       await axios.post(`${API}/api/waec/objective/sessions/${sessionId}/finish`, {}, { headers: authHeader() });
-      navigate(`/waec/objective/results/${sessionId}`);
+      navigate(`${base}/results/${sessionId}`);
     } catch (err) {
       setError(err.response?.data?.error || 'Could not end the session.');
     }
@@ -123,7 +126,7 @@ export default function WaecObjectiveSession() {
     return (
       <Container maxWidth="md" sx={{ py: 4 }}>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        <Button onClick={() => navigate('/waec/objective')}>Back to objective questions</Button>
+        <Button onClick={() => navigate(base)}>{backLabel}</Button>
       </Container>
     );
   }
@@ -161,7 +164,7 @@ export default function WaecObjectiveSession() {
 
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
         {q.topic && <Chip size="small" label={q.topic} sx={{ bgcolor: NAVY, color: '#fff' }} />}
-        <Chip size="small" variant="outlined" label={`${q.year} ${q.paper}, Q${q.number}`} />
+        <Chip size="small" variant="outlined" label={q.board === 'JAMB' ? `JAMB ${q.year}, Q${q.number}` : `${q.year} ${q.paper}, Q${q.number}`} />
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

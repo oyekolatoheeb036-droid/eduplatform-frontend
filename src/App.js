@@ -31,6 +31,7 @@ import SetTheoryExplorer from './pages/SetTheoryExplorer';
 import LiveQuiz from './pages/LiveQuiz';
 import WaecPractice from './pages/WaecPractice';
 import WaecHome from './pages/WaecHome';
+import JambHome from './pages/JambHome';
 import WaecCbt from './pages/WaecCbt';
 import WaecCbtHistory from './pages/WaecCbtHistory';
 import WaecCbtSession from './pages/WaecCbtSession';
@@ -62,6 +63,7 @@ function Navbar() {
     { label: 'Math Tools', path: '/math-tools' },
     { label: 'Live Quiz', path: '/live-quiz' },
     { label: 'WAEC Practice', path: '/waec' },
+    { label: 'JAMB Practice', path: '/jamb' },
     { label: 'Community', path: '/community' },
     { label: 'Our Founder', path: '/oyekola-toheeb' },
   ];
@@ -293,6 +295,10 @@ function App() {
         <Route path="/waec/cbt/history" element={guard(<WaecCbtHistory />)} />
         <Route path="/waec/cbt/:sessionId" element={guard(<WaecCbtSession />)} />
         <Route path="/waec" element={guard(<WaecHome />)} />
+        <Route path="/jamb" element={guard(<JambHome />)} />
+        <Route path="/jamb/practice/:sessionId" element={guard(<WaecObjectiveSession />)} />
+        <Route path="/jamb/results/:sessionId" element={guard(<WaecObjectiveResults />)} />
+        <Route path="/jamb/question/:id" element={guard(<WaecObjectiveQuestion />)} />
         <Route path="/waec/theory" element={guard(<WaecPractice />)} />
         <Route path="/waec/question/:id" element={guard(<WaecQuestion />)} />
         <Route path="/teacher/inbox" element={<TeacherInbox />} />

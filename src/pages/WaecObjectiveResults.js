@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Container, Typography, Box, Paper, CircularProgress, Alert, Button, LinearProgress,
   List, ListItemButton, ListItemText,
@@ -26,6 +26,9 @@ function message(pct) {
 export default function WaecObjectiveResults() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
+  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const base = isJamb ? '/jamb' : '/waec/objective';
+  const backLabel = isJamb ? 'Back to JAMB Practice' : 'Back to objective questions';
   const [r, setR] = useState(null);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
@@ -52,7 +55,7 @@ export default function WaecObjectiveResults() {
     setError('');
     try {
       const res = await axios.post(`${API}/api/waec/objective/sessions`, body, { headers: authHeader() });
-      navigate(`/waec/objective/practice/${res.data.session_id}`);
+      navigate(`${base}/practice/${res.data.session_id}`);
     } catch (err) {
       setError(err.response?.data?.error || 'Could not start a new session.');
       setStarting(false);
@@ -71,7 +74,7 @@ export default function WaecObjectiveResults() {
     return (
       <Container maxWidth="md" sx={{ py: 4 }}>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        <Link to="/waec/objective">Back to objective questions</Link>
+        <Link to={base}>{backLabel}</Link>
       </Container>
     );
   }
@@ -131,7 +134,7 @@ export default function WaecObjectiveResults() {
           <Paper variant="outlined" sx={{ mb: 3 }}>
             <List disablePadding>
               {r.wrong.map((w) => (
-                <ListItemButton key={w.question_id} component={Link} to={`/waec/objective/question/${w.question_id}`}>
+                <ListItemButton key={w.question_id} component={Link} to={`${base}/question/${w.question_id}`}>
                   <ListItemText primary={`Question ${w.number}`} secondary={w.topic || ''} />
                 </ListItemButton>
               ))}
@@ -159,8 +162,8 @@ export default function WaecObjectiveResults() {
         >
           Practise the whole paper again
         </Button>
-        <Button onClick={() => navigate('/waec/objective')} sx={{ textTransform: 'none', color: NAVY }}>
-          Back to objective questions
+        <Button onClick={() => navigate(base)} sx={{ textTransform: 'none', color: NAVY }}>
+          {backLabel}
         </Button>
       </Box>
     </Container>

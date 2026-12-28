@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import { API } from '../config';
 import MathText from '../components/MathText';
-import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 function authHeader() {
   return { Authorization: `Bearer ${localStorage.getItem('token')}` };
 }
@@ -15,6 +15,8 @@ const LEVELS = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 export default function WaecObjectiveQuestion() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const base = isJamb ? '/jamb' : '/waec/objective';
   const [searchParams] = useSearchParams();
 const topic = searchParams.get('topic');
   const [q, setQ] = useState(null);
@@ -94,7 +96,7 @@ const topic = searchParams.get('topic');
     return (
       <Container maxWidth="md" sx={{ py: 4 }}>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        <Link to="/waec/objective">Back to objective questions</Link>
+        <Link to={base}>{isJamb ? 'Back to JAMB Practice' : 'Back to objective questions'}</Link>
       </Container>
     );
   }
@@ -117,13 +119,13 @@ const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Typography sx={{ mb: 2 }}>
-  <Link to={`/waec/objective?exam=${q.exam_id}${qs ? `&topic=${encodeURIComponent(topic)}` : ''}`}>
-    &larr; {inTopic ? `All ${topic} questions` : 'All objective questions'}
+  <Link to={isJamb ? '/jamb' : `/waec/objective?exam=${q.exam_id}${qs ? `&topic=${encodeURIComponent(topic)}` : ''}`}>
+    &larr; {isJamb ? 'Back to JAMB Practice' : inTopic ? `All ${topic} questions` : 'All objective questions'}
   </Link>
 </Typography>
 
       <Typography variant="h5" sx={{ color: '#1E2A78', fontWeight: 600, mb: 1 }}>
-        {q.year} {q.subject} ({q.paper}) &middot; Question {q.number}
+        {isJamb ? `JAMB ${q.year} ${q.subject}` : `${q.year} ${q.subject} (${q.paper})`} &middot; Question {q.number}
       </Typography>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
   {q.topic && <Chip size="small" label={q.topic} />}
@@ -199,7 +201,7 @@ const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
 
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         {prev && (
-          <Button variant="outlined" onClick={() => navigate(`/waec/objective/question/${prev.id}${qs}`)}>
+          <Button variant="outlined" onClick={() => navigate(`${base}/question/${prev.id}${qs}`)}>
             &larr; Question {prev.number}
           </Button>
         )}
@@ -207,7 +209,7 @@ const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
           <Button variant="outlined" onClick={tryAgain}>Try again</Button>
         )}
         {next && (
-          <Button variant="contained" onClick={() => navigate(`/waec/objective/question/${next.id}${qs}`)}>
+          <Button variant="contained" onClick={() => navigate(`${base}/question/${next.id}${qs}`)}>
             Question {next.number} &rarr;
           </Button>
         )}
