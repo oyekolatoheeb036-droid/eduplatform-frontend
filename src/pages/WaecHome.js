@@ -347,6 +347,10 @@ export default function WaecHome() {
         <Alert severity="info">No WAEC papers have been uploaded yet.</Alert>
       )}
 
+      <div style={{ marginBottom: 28 }}>
+        <button className="wh-btn" onClick={() => navigate('/waec/cbt')}>Start CBT Practice</button>
+      </div>
+
       <WaecSearch />
 
       <div className="wh-years">
