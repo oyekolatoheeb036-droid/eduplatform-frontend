@@ -1,14 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import {
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  Grid,
-  Chip,
-  useMediaQuery
-} from '@mui/material';
 import { useAuth } from '../AuthContext';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import StarIcon from '@mui/icons-material/Star';
@@ -79,14 +70,6 @@ function Badges() {
   const { user } = useAuth();
   const student_id = user?.id;
 
-  const isMobile = useMediaQuery('(max-width:600px)');
-  const isTablet = useMediaQuery('(max-width:900px)');
-
-  const fontStyle = { fontFamily: "'Space Grotesk', sans-serif" };
-  const bodyFont = { fontFamily: "'Inter', sans-serif" };
-  const headerPadding = isMobile ? '48px 20px' : isTablet ? '56px 32px' : '60px 80px';
-  const pagePadding = isMobile ? '36px 20px' : isTablet ? '44px 32px' : '50px 80px';
-
   useEffect(() => {
     fetchStats();
   }, []);
@@ -123,196 +106,59 @@ function Badges() {
     }
   };
 
-  const statChips = [
-    { icon: <MenuBookIcon />, label: `${stats.completed_lessons} Lessons Completed`, color: 'primary' },
-    { icon: <QuizIcon />, label: `${stats.passed_quizzes} Quizzes Passed`, color: 'warning' },
-    { icon: <SchoolIcon />, label: `${stats.enrolled_courses} Courses Enrolled`, color: 'success' },
-    { icon: <StarIcon />, label: `${stats.perfect_quizzes} Perfect Scores`, color: 'secondary' }
+  const totals = [
+    [stats.completed_lessons, 'Lessons completed', <MenuBookIcon />],
+    [stats.passed_quizzes, 'Quizzes passed', <QuizIcon />],
+    [stats.enrolled_courses, 'Courses enrolled', <SchoolIcon />],
+    [stats.perfect_quizzes, 'Perfect scores', <StarIcon />]
   ];
 
   return (
-    <Box style={{ background: '#fafafa', minHeight: '100vh', ...bodyFont }}>
-
-      {/* ── Header ── */}
-      <Box style={{
-        background: 'white',
-        padding: headerPadding,
-        borderBottom: '1px solid #f0f0f0',
-        position: 'relative',
-        overflow: 'hidden'
-      }}>
-        {/* Decorative circles */}
-        <Box style={{
-          position: 'absolute',
-          top: '-70px',
-          right: '-80px',
-          width: isMobile ? '220px' : '320px',
-          height: isMobile ? '220px' : '320px',
-          borderRadius: '50%',
-          background: 'linear-gradient(135deg, #e8eaf6, #e3f2fd)',
-          opacity: 0.7
-        }} />
-        <Box style={{
-          position: 'absolute',
-          bottom: '-90px',
-          right: isMobile ? '-30px' : '250px',
-          width: isMobile ? '150px' : '200px',
-          height: isMobile ? '150px' : '200px',
-          borderRadius: '50%',
-          background: '#fff3e0',
-          opacity: 0.6
-        }} />
-
-        <Box style={{ position: 'relative', maxWidth: '780px' }}>
-          {/* Pill badge */}
-          <Box style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            backgroundColor: '#fff3e0',
-            border: '1px solid #ff6f00',
-            borderRadius: '30px',
-            padding: '6px 16px',
-            marginBottom: '20px'
-          }}>
-            <Typography variant="body2" style={{ color: '#ff6f00', fontWeight: '700', ...bodyFont }}>
-              ACHIEVEMENTS
-            </Typography>
-          </Box>
-
-          <Typography style={{
-            fontWeight: '800',
-            marginBottom: '12px',
-            color: '#0a0a0a',
-            fontSize: isMobile ? '34px' : '42px',
-            lineHeight: '1.15',
-            ...fontStyle
-          }}>
-            My{' '}
-            <span style={{
-              background: 'linear-gradient(135deg, #1a237e, #0288d1)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}>
-              Badges
-            </span>
-            {' '}🏆
-          </Typography>
-
-          <Typography variant="h6" style={{
-            color: '#666',
-            fontWeight: '400',
-            lineHeight: '1.6',
-            maxWidth: '680px',
-            ...bodyFont
-          }}>
-            Earn badges by completing lessons, passing quizzes and more!
-          </Typography>
-        </Box>
-      </Box>
-
-      {/* ── Page body ── */}
-      <Box style={{ padding: pagePadding }}>
-
-        {/* Stats chips */}
-        <Box style={{
-          display: 'flex',
-          gap: '12px',
-          marginBottom: '40px',
-          flexWrap: 'wrap'
-        }}>
-          {statChips.map(chip => (
-            <Chip
-              key={chip.label}
-              icon={chip.icon}
-              label={chip.label}
-              color={chip.color}
-              style={{ fontSize: '14px', padding: '10px', fontFamily: "'Inter', sans-serif" }}
-            />
-          ))}
-        </Box>
-
-        {/* Badges grid */}
-        <Grid container spacing={3}>
+    <div className="bd">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap');
+        .bd { background:#f7f8fc; min-height:100vh; color:#171a33; font-family:'Figtree',sans-serif; }
+        .bd-wrap { max-width:1040px; margin:0 auto; padding:40px 20px; }
+        .bd h1, .bd h3, .bd b { font-family:'Bricolage Grotesque',sans-serif; margin:0; }
+        .bd p { margin:4px 0 0; color:#575c78; }
+        .bd h1 { display:flex; align-items:center; gap:10px; }
+        .bd-tag { display:inline-flex; align-items:center; gap:6px; background:#fdf3e2; color:#202973; font-weight:700; border-radius:999px; padding:6px 14px; margin-bottom:14px; }
+        .bd h1 svg, .bd-stats svg { color:#ed772f; }
+        .bd-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:28px 0; }
+        .bd-stats div, .bd-card { background:#fff; border:1px solid #e6e8f2; border-radius:14px; padding:18px; }
+        .bd-stats b { display:block; font-size:28px; color:#202973; }
+        .bd-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:16px; }
+        .bd-card { display:flex; gap:16px; align-items:center; }
+        .bd-icon { width:56px; height:56px; flex-shrink:0; border-radius:14px; background:#eceef5; color:#9a9eb5; display:flex; align-items:center; justify-content:center; }
+        .bd-icon svg { font-size:30px !important; }
+        .bd-card.on .bd-icon { background:#202973; color:#fff; }
+        .bd-state { display:inline-block; margin-top:8px; font-size:13px; font-weight:700; color:#7a7f99; }
+        .bd-card.on .bd-state { color:#1b6b2a; }
+      `}</style>
+      <div className="bd-wrap">
+        <span className="bd-tag"><StarIcon fontSize="small" />Achievements</span>
+        <h1><EmojiEventsIcon style={{ fontSize: 36 }} />My badges</h1>
+        <p>Earn badges by completing lessons, passing quizzes and more.</p>
+        <div className="bd-stats">
+          {totals.map(([n, label, icon]) => <div key={label}>{icon}<b>{n}</b>{label}</div>)}
+        </div>
+        <div className="bd-grid">
           {allBadges.map(badge => {
             const earned = earnedBadges.includes(badge.id);
             return (
-              <Grid item xs={12} sm={6} md={4} key={badge.id}>
-                <Card
-                  elevation={0}
-                  style={{
-                    borderRadius: '20px',
-                    border: earned ? `2px solid ${badge.color}` : '1px solid #f0f0f0',
-                    boxShadow: earned
-                      ? `0 4px 20px ${badge.color}22`
-                      : '0 2px 12px rgba(0,0,0,0.06)',
-                    opacity: earned ? 1 : 0.5,
-                    transition: 'all 0.3s ease'
-                  }}
-                >
-                  <CardContent style={{
-                    textAlign: 'center',
-                    padding: isMobile ? '24px 20px' : '32px 28px'
-                  }}>
-                    {/* Icon circle */}
-                    <Box style={{
-                      width: '90px',
-                      height: '90px',
-                      borderRadius: '50%',
-                      background: earned ? badge.color : '#e0e0e0',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      margin: '0 auto 16px',
-                      color: 'white'
-                    }}>
-                      {badge.icon}
-                    </Box>
-
-                    {/* Badge name */}
-                    <Typography style={{
-                      fontWeight: '800',
-                      marginBottom: '6px',
-                      fontSize: '20px',
-                      color: earned ? badge.color : '#999',
-                      ...fontStyle
-                    }}>
-                      {badge.name}
-                    </Typography>
-
-                    {/* Description */}
-                    <Typography variant="body2" style={{
-                      color: '#666',
-                      marginBottom: '18px',
-                      lineHeight: '1.6',
-                      ...bodyFont
-                    }}>
-                      {badge.description}
-                    </Typography>
-
-                    {/* Earned / Locked pill */}
-                    <Box style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      backgroundColor: earned ? badge.color : '#e0e0e0',
-                      borderRadius: '30px',
-                      padding: '6px 18px'
-                    }}>
-                      <Typography variant="body2" style={{
-                        color: 'white',
-                        fontWeight: '700',
-                        ...bodyFont
-                      }}>
-                        {earned ? '✅ Earned!' : '🔒 Locked'}
-                      </Typography>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
+              <div key={badge.id} className={earned ? 'bd-card on' : 'bd-card'}>
+                <div className="bd-icon">{badge.icon}</div>
+                <div>
+                  <h3>{badge.name}</h3>
+                  <p>{badge.description}</p>
+                  <span className="bd-state">{earned ? 'Earned' : 'Locked'}</span>
+                </div>
+              </div>
             );
           })}
-        </Grid>
-      </Box>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }
 
