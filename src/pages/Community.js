@@ -1,529 +1,321 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import {
-  Box, Typography, Card, CardContent, Button, TextField,
-  Chip, IconButton, CircularProgress, useMediaQuery,
-  Avatar, Divider, Tab, Tabs
-} from '@mui/material';
+import { Alert, Dialog, DialogActions, DialogContent, DialogTitle, Snackbar } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlined';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PeopleIcon from '@mui/icons-material/People';
-import CloseIcon from '@mui/icons-material/Close';
+import PublicIcon from '@mui/icons-material/Public';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
+import SchoolIcon from '@mui/icons-material/School';
 import { useAuth } from '../AuthContext';
 import { formatDistanceToNow } from 'date-fns';
 
 const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
+const auth = () => ({ headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
 
-const fontStyle = { fontFamily: "'Space Grotesk', sans-serif" };
-const bodyFont = { fontFamily: "'Inter', sans-serif" };
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap');
+.nf { background:#f7f8fc; min-height:100vh; color:#171a33; font-family:'Figtree',sans-serif; }
+.nf-wrap { max-width:1120px; margin:0 auto; padding:32px 20px 56px; }
+.nf h1, .nf h2, .nf h3, .nf .nf-num { font-family:'Bricolage Grotesque',sans-serif; margin:0; }
+.nf h1 { font-size:clamp(30px,4vw,44px); line-height:1.1; }
+.nf h2 { font-size:25px; }
+.nf h3 { font-size:19px; }
+.nf p { margin:0; line-height:1.55; color:#575c78; }
+.nf-top { display:grid; grid-template-columns:1.1fr 1fr; gap:24px; align-items:center; }
+.nf-next { background:#202973; border-radius:24px; padding:28px; }
+.nf-next h2, .nf-next p { color:#fff; }
+.nf-next p { margin:8px 0 20px; }
+.nf-badge { display:inline-flex; align-items:center; gap:8px; background:#fdf3e2; color:#202973; font-weight:700; border-radius:999px; padding:7px 16px; margin-bottom:16px; }
+.nf h2 { display:flex; align-items:center; gap:10px; }
+.nf-stat { display:flex; align-items:center; gap:10px; }
+.nf-stat svg { font-size:30px; color:#ed772f; }
+.nf-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; font:700 15px 'Figtree',sans-serif; border:2px solid #202973; background:#202973; color:#fff; border-radius:12px; padding:11px 20px; cursor:pointer; }
+.nf-btn.orange { background:#ed772f; border-color:#ed772f; color:#171a33; }
+.nf-btn.ghost { background:transparent; color:#202973; }
+.nf-btn:focus-visible { outline:3px solid #ed772f; outline-offset:3px; }
+.nf-stats { display:flex; flex-wrap:wrap; gap:12px 44px; margin:28px 0 40px; padding:18px 0; border-top:1px solid #dfe2ef; border-bottom:1px solid #dfe2ef; }
+.nf-num { font-size:28px; font-weight:800; color:#202973; }
+.nf-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:40px 0 18px; }
+.nf-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:22px; }
+.nf-card { background:#fff; border:1px solid #e6e8f2; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; }
+.nf-art { height:112px; background:#fdf3e2; display:flex; align-items:center; justify-content:center; font:800 40px 'Bricolage Grotesque',sans-serif; color:#202973; }
+.nf-body { padding:20px; display:flex; flex-direction:column; gap:14px; flex:1; }
+.nf-clamp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.nf-progress { display:flex; align-items:center; gap:12px; margin-top:auto; font-weight:600; }
+.nf-ring { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.nf-ring span { width:40px; height:40px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+.nf-row { display:flex; justify-content:space-between; gap:12px; }
+/* 3D depth and motion */
+.nf-btn { box-shadow:0 5px 0 #11173f, 0 10px 18px rgba(32,41,115,.25); transition:transform .12s, box-shadow .12s; }
+.nf-btn.orange { box-shadow:0 5px 0 #a94d12, 0 12px 22px rgba(0,0,0,.3); animation:nf-bounce 2.4s ease-in-out infinite; }
+.nf-btn.ghost { background:#fff; box-shadow:0 5px 0 #202973, 0 10px 18px rgba(32,41,115,.15); }
+.nf-btn:hover { animation:nf-bounce .6s ease; }
+.nf-btn:active { animation:none; transform:translateY(5px); box-shadow:0 0 0 transparent; }
+.nf-next { box-shadow:0 8px 0 #121848, 0 22px 36px rgba(32,41,115,.28); }
+.nf-card { box-shadow:0 6px 0 #dadded, 0 14px 28px rgba(32,41,115,.10); transition:transform .2s, box-shadow .2s; }
+.nf-card:hover { transform:translateY(-6px); box-shadow:0 10px 0 #d2d6ea, 0 24px 36px rgba(32,41,115,.16); }
+@keyframes nf-bounce { 0%,60%,100% { transform:translateY(0); } 70% { transform:translateY(-8px); } 80% { transform:translateY(0); } 90% { transform:translateY(-4px); } }
+@media (prefers-reduced-motion:reduce) { .nf *, .nf-btn:hover { animation:none !important; transition:none !important; } }
+@media (max-width:760px) { .nf-top { grid-template-columns:1fr; } }
+.nf-btn.red { background:#c62828; border-color:#c62828; box-shadow:0 5px 0 #7f1414; }
+.nf-btn.ghost.on { background:#ed772f; border-color:#ed772f; color:#171a33; box-shadow:0 5px 0 #a94d12; }
+.nf-btn:disabled { opacity:.5; animation:none; cursor:default; }
+.nf-layout { display:grid; grid-template-columns:260px 1fr; gap:28px; align-items:start; }
+.nf-rooms { display:flex; flex-direction:column; gap:14px; position:sticky; top:84px; max-height:calc(100vh - 100px); overflow-y:auto; padding:4px 4px 12px; }
+.nf-rooms .nf-btn { justify-content:flex-start; text-align:left; flex:none; }
+.nf-feed { display:flex; flex-direction:column; gap:22px; min-width:0; }
+.nf-feed > .nf-card:hover { transform:none; }
+.nf-feed textarea { width:100%; box-sizing:border-box; border:2px solid #dfe2ef; border-radius:14px; padding:12px; font:400 16px 'Figtree',sans-serif; resize:vertical; }
+.nf-feed textarea:focus { outline:0; border-color:#ed772f; }
+.nf-who { display:flex; align-items:center; gap:12px; }
+.nf-who small { display:block; color:#575c78; }
+.nf-avatar { width:42px; height:42px; flex:none; border-radius:50%; background:#202973; color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.nf-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.nf-reply { background:#f4f5fb; border-radius:14px; padding:12px; }
+.nf-tools { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+@media (max-width:760px) { .nf-layout { grid-template-columns:minmax(0,1fr); } .nf-rooms { flex-direction:row; position:static; overflow-x:auto; } .nf-rooms .nf-btn { white-space:nowrap; } }
+`;
 
-const courseColors = [
-  'linear-gradient(135deg, #1a237e, #283593)',
-  'linear-gradient(135deg, #006064, #00838f)',
-  'linear-gradient(135deg, #4a148c, #6a1b9a)',
-  'linear-gradient(135deg, #b71c1c, #c62828)',
-  'linear-gradient(135deg, #1b5e20, #2e7d32)',
-  'linear-gradient(135deg, #e65100, #ef6c00)',
-];
-
-function getInitials(name) {
-  if (!name) return 'S';
-  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-}
-
-function timeAgo(date) {
-  try {
-    return formatDistanceToNow(new Date(date), { addSuffix: true });
-  } catch {
-    return '';
-  }
-}
-
-const ReplyBox = ({ postId, studentId, studentName, onReplyAdded }) => {
-  const [text, setText] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = async () => {
-    if (!text.trim()) return;
-    setSubmitting(true);
-    try {
-      await axios.post(`${API}/api/community/${postId}/replies`, {
-        student_id: studentId, student_name: studentName, content: text.trim()
-      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      setText('');
-      onReplyAdded();
-    } catch (err) { console.log(err); }
-    finally { setSubmitting(false); }
-  };
-
-  return (
-    <Box style={{ display: 'flex', gap: '10px', alignItems: 'flex-end', marginTop: '12px' }}>
-      <Avatar style={{ width: '30px', height: '30px', fontSize: '12px', fontWeight: '800', background: 'linear-gradient(135deg, #1a237e, #0288d1)', flexShrink: 0 }}>
-        {getInitials(studentName)}
-      </Avatar>
-      <TextField fullWidth multiline maxRows={3} placeholder="Write a reply..."
-        value={text} onChange={e => setText(e.target.value)}
-        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); } }}
-        variant="outlined" size="small"
-        InputProps={{ style: { borderRadius: '12px', fontSize: '13px', ...bodyFont } }}
-      />
-      <IconButton onClick={handleSubmit} disabled={!text.trim() || submitting}
-        style={{ backgroundColor: text.trim() && !submitting ? '#1a237e' : '#e0e0e0', color: 'white', width: '36px', height: '36px', flexShrink: 0 }}>
-        {submitting ? <CircularProgress size={14} style={{ color: 'white' }} /> : <SendIcon style={{ fontSize: '16px' }} />}
-      </IconButton>
-    </Box>
-  );
+const initials = (name) => (name || 'S').trim().split(/\s+/).map(n => n[0]).join('').toUpperCase().slice(0, 2);
+const timeAgo = (date) => {
+  try { return formatDistanceToNow(new Date(date), { addSuffix: true }); } catch { return ''; }
 };
 
-const PostCard = ({ post, studentId, studentName, userRole, likedPosts, onLike, onDelete, isMobile }) => {
+function Who({ name, date, extra }) {
+  return (
+    <div className="nf-who">
+      <span className="nf-avatar">{initials(name)}</span>
+      <div><b>{name}</b><small>{timeAgo(date)}{extra ? `, in ${extra}` : ''}</small></div>
+    </div>
+  );
+}
+
+function PostCard({ post, user, name, liked, onLike, onAskDelete, onError }) {
   const [replies, setReplies] = useState([]);
-  const [showReplies, setShowReplies] = useState(false);
-  const [loadingReplies, setLoadingReplies] = useState(false);
-  const isLiked = likedPosts.includes(post.id);
-  const isOwner = post.student_id === studentId;
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [text, setText] = useState('');
+  const [count, setCount] = useState(Number(post.reply_count) || 0);
+  const canDelete = (ownerId) => user && (ownerId === user.id || user.role === 'admin' || user.role === 'teacher');
 
-  const fetchReplies = async () => {
-    setLoadingReplies(true);
+  const loadReplies = async () => {
+    setLoading(true);
     try {
-      const res = await axios.get(`${API}/api/community/${post.id}/replies`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+      const res = await axios.get(`${API}/api/community/${post.id}/replies`, auth());
       setReplies(res.data);
-    } catch (err) { console.log(err); }
-    finally { setLoadingReplies(false); }
+      setCount(res.data.length);
+    } catch { onError('Could not load replies.'); }
+    setLoading(false);
   };
 
-  const handleToggleReplies = () => {
-    if (!showReplies) fetchReplies();
-    setShowReplies(!showReplies);
+  const toggle = () => {
+    if (!open) loadReplies();
+    setOpen(!open);
   };
 
-  const handleDeleteReply = async (replyId) => {
+  const sendReply = async () => {
+    if (!text.trim()) return;
+    setSending(true);
     try {
-      await axios.delete(`${API}/api/community/replies/${replyId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      setReplies(prev => prev.filter(r => r.id !== replyId));
-    } catch (err) { console.log(err); }
+      await axios.post(`${API}/api/community/${post.id}/replies`,
+        { student_id: user.id, student_name: name, content: text.trim() }, auth());
+      setText('');
+      await loadReplies();
+    } catch { onError('Your reply was not sent. Please try again.'); }
+    setSending(false);
   };
 
-  const colorIndex = (post.student_id || 0) % courseColors.length;
+  const deleteReply = (id) => onAskDelete('reply', async () => {
+    await axios.delete(`${API}/api/community/replies/${id}`, auth());
+    setReplies(prev => prev.filter(r => r.id !== id));
+    setCount(n => n - 1);
+  });
 
   return (
-    <Card elevation={0} style={{ borderRadius: '20px', border: '1px solid #f0f0f0', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', marginBottom: '16px', overflow: 'visible' }}>
-      <CardContent style={{ padding: isMobile ? '18px' : '24px 28px' }}>
-        <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
-          <Box style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <Avatar style={{ width: '42px', height: '42px', fontSize: '15px', fontWeight: '800', background: courseColors[colorIndex], flexShrink: 0 }}>
-              {getInitials(post.student_name)}
-            </Avatar>
-            <Box>
-              <Typography style={{ fontWeight: '700', fontSize: '14px', color: '#0a0a0a', ...fontStyle }}>
-                {post.student_name}
-              </Typography>
-              <Box style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <Typography variant="caption" style={{ color: '#999', ...bodyFont }}>
-                  {timeAgo(post.created_at)}
-                </Typography>
-                {post.course_name && (
-                  <Chip label={`📚 ${post.course_name}`} size="small"
-                    style={{ fontSize: '10px', height: '18px', backgroundColor: '#e8eaf6', color: '#1a237e', fontWeight: '700' }} />
-                )}
-              </Box>
-            </Box>
-          </Box>
-          {(isOwner || userRole === 'admin' || userRole === 'teacher') && (
-            <IconButton size="small" onClick={() => onDelete(post.id)} style={{ color: '#f44336' }}>
-              <DeleteIcon fontSize="small" />
-            </IconButton>
+    <div className="nf-card">
+      <div className="nf-body">
+        <Who name={post.student_name} date={post.created_at} extra={post.course_name} />
+        <p className="nf-text">{post.content}</p>
+        <div className="nf-tools">
+          <button className={liked ? 'nf-btn ghost on' : 'nf-btn ghost'} aria-pressed={liked} disabled={!user} onClick={() => onLike(post.id)}>
+            {liked ? <FavoriteIcon fontSize="small" /> : <FavoriteBorderIcon fontSize="small" />}{post.like_count || 0}
+          </button>
+          <button className={open ? 'nf-btn ghost on' : 'nf-btn ghost'} onClick={toggle}>
+            <ChatBubbleOutlineIcon fontSize="small" />{count} {count === 1 ? 'Reply' : 'Replies'}
+          </button>
+          {canDelete(post.student_id) && (
+            <button className="nf-btn red" aria-label="Delete post" onClick={() => onAskDelete('post')}><DeleteIcon fontSize="small" /></button>
           )}
-        </Box>
-
-        <Typography style={{ fontSize: '15px', lineHeight: '1.7', color: '#333', marginBottom: '16px', ...bodyFont }}>
-          {post.content}
-        </Typography>
-
-        <Box style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-          <Button size="small" startIcon={isLiked ? <FavoriteIcon style={{ color: '#f44336' }} /> : <FavoriteBorderIcon />}
-            onClick={() => onLike(post.id)}
-            style={{ textTransform: 'none', color: isLiked ? '#f44336' : '#666', fontWeight: '600', padding: '4px 10px', borderRadius: '8px', backgroundColor: isLiked ? '#fff0f0' : 'transparent', ...bodyFont }}>
-            {post.like_count || 0}
-          </Button>
-          <Button size="small" startIcon={<ChatBubbleOutlineIcon />}
-            onClick={handleToggleReplies}
-            style={{ textTransform: 'none', color: showReplies ? '#1a237e' : '#666', fontWeight: '600', padding: '4px 10px', borderRadius: '8px', backgroundColor: showReplies ? '#e8eaf6' : 'transparent', ...bodyFont }}>
-            {post.reply_count || 0} {Number(post.reply_count) === 1 ? 'Reply' : 'Replies'}
-          </Button>
-        </Box>
-
-        {showReplies && (
-          <Box style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #f5f5f5' }}>
-            {loadingReplies ? (
-              <Box style={{ display: 'flex', justifyContent: 'center', padding: '20px' }}>
-                <CircularProgress size={24} style={{ color: '#1a237e' }} />
-              </Box>
-            ) : (
+        </div>
+        {open && (
+          <>
+            {loading && <p>Loading replies...</p>}
+            {replies.map(r => (
+              <div className="nf-reply" key={r.id}>
+                <Who name={r.student_name} date={r.created_at} />
+                <p className="nf-text" style={{ marginTop: 8 }}>{r.content}</p>
+                {canDelete(r.student_id) && (
+                  <button className="nf-btn ghost" style={{ marginTop: 10 }} onClick={() => deleteReply(r.id)}><DeleteIcon fontSize="small" />Delete</button>
+                )}
+              </div>
+            ))}
+            {user ? (
               <>
-                {replies.map(reply => (
-                  <Box key={reply.id} style={{ display: 'flex', gap: '10px', marginBottom: '14px' }}>
-                    <Avatar style={{ width: '30px', height: '30px', fontSize: '11px', fontWeight: '800', background: courseColors[reply.student_id % courseColors.length], flexShrink: 0 }}>
-                      {getInitials(reply.student_name)}
-                    </Avatar>
-                    <Box style={{ flex: 1, backgroundColor: '#f8f9ff', borderRadius: '12px', padding: '10px 14px' }}>
-                      <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                        <Typography style={{ fontWeight: '700', fontSize: '13px', color: '#1a237e', ...fontStyle }}>
-                          {reply.student_name}
-                        </Typography>
-                        <Box style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <Typography variant="caption" style={{ color: '#bbb', ...bodyFont }}>{timeAgo(reply.created_at)}</Typography>
-                          {(reply.student_id === studentId || userRole === 'admin' || userRole === 'teacher') && (
-                            <IconButton size="small" onClick={() => handleDeleteReply(reply.id)} style={{ color: '#f44336', padding: '2px' }}>
-                              <DeleteIcon style={{ fontSize: '14px' }} />
-                            </IconButton>
-                          )}
-                        </Box>
-                      </Box>
-                      <Typography variant="body2" style={{ color: '#333', lineHeight: '1.6', ...bodyFont }}>
-                        {reply.content}
-                      </Typography>
-                    </Box>
-                  </Box>
-                ))}
-                <ReplyBox postId={post.id} studentId={studentId} studentName={studentName}
-                  onReplyAdded={fetchReplies} />
+                <textarea rows={2} aria-label="Your reply" placeholder="Write a reply..." value={text} onChange={e => setText(e.target.value)} />
+                <button className="nf-btn" disabled={!text.trim() || sending} onClick={sendReply}><SendIcon fontSize="small" />{sending ? 'Sending...' : 'Reply'}</button>
               </>
-            )}
-          </Box>
+            ) : <p>Log in to reply.</p>}
+          </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
-};
+}
 
 function Community() {
   const { user } = useAuth();
-  const studentId = user?.id;
-  const studentName = user?.name || user?.email || 'Student';
-  const userRole = user?.role;
-
+  const userId = user?.id;
+  const name = user?.name || user?.email || 'Student';
   const [posts, setPosts] = useState([]);
   const [courses, setCourses] = useState([]);
-  const [enrolledCourses, setEnrolledCourses] = useState([]);
-  const [likedPosts, setLikedPosts] = useState([]);
-  const [newPost, setNewPost] = useState('');
-  const [selectedCourse, setSelectedCourse] = useState(null);
-  const [activeTab, setActiveTab] = useState(0);
+  const [enrolled, setEnrolled] = useState([]);
+  const [likes, setLikes] = useState([]);
+  const [room, setRoom] = useState(null);
+  const [text, setText] = useState('');
   const [posting, setPosting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(null); // { what, run }
 
-  const isMobile = useMediaQuery('(max-width:768px)');
-
-  useEffect(() => {
-    fetchPosts();
-    fetchCourses();
-    if (studentId) {
-      fetchLikes();
-      fetchEnrolledCourses();
-    }
-  }, [studentId]);
-
-  useEffect(() => {
-    fetchPosts();
-  }, [activeTab, selectedCourse]);
-
-  const fetchPosts = async () => {
-    setLoading(true);
+  const loadPosts = async () => {
     try {
-      let url = `${API}/api/community`;
-      if (activeTab !== 0 && selectedCourse) {
-        url = `${API}/api/community/course/${selectedCourse.id}`;
-      }
-      const res = await axios.get(url, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+      const url = room ? `${API}/api/community/course/${room.id}` : `${API}/api/community`;
+      const res = await axios.get(url, auth());
       setPosts(res.data);
-    } catch (err) { console.log(err); }
-    finally { setLoading(false); }
+    } catch { setError('Could not load posts. Please refresh the page.'); }
+    setLoading(false);
   };
 
-  const fetchCourses = async () => {
-    try {
-      const res = await axios.get(`${API}/api/courses`);
-      setCourses(res.data);
-    } catch (err) { console.log(err); }
-  };
+  useEffect(() => {
+    setLoading(true);
+    setPosts([]);
+    loadPosts();
+  }, [room]);
 
-  const fetchEnrolledCourses = async () => {
-    try {
-      const res = await axios.get(`${API}/api/enrollments/${studentId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      setEnrolledCourses(res.data);
-    } catch (err) { console.log(err); }
-  };
+  useEffect(() => {
+    axios.get(`${API}/api/courses`).then(res => setCourses(res.data)).catch(err => console.log(err));
+    if (!userId) return;
+    axios.get(`${API}/api/community/likes/${userId}`, auth()).then(res => setLikes(res.data)).catch(err => console.log(err));
+    axios.get(`${API}/api/enrollments/${userId}`, auth()).then(res => setEnrolled(res.data.map(c => c.id))).catch(err => console.log(err));
+  }, [userId]);
 
-  const fetchLikes = async () => {
-    try {
-      const res = await axios.get(`${API}/api/community/likes/${studentId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      setLikedPosts(res.data);
-    } catch (err) { console.log(err); }
-  };
-
-  const handlePost = async () => {
-    if (!newPost.trim() || !user) return;
+  const publish = async () => {
+    if (!text.trim()) return;
     setPosting(true);
     try {
       await axios.post(`${API}/api/community`, {
-        student_id: studentId,
-        student_name: studentName,
-        course_id: selectedCourse?.id || null,
-        course_name: selectedCourse?.title || null,
-        content: newPost.trim()
-      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      setNewPost('');
-      fetchPosts();
-    } catch (err) { console.log(err); }
-    finally { setPosting(false); }
+        student_id: userId, student_name: name,
+        course_id: room?.id || null, course_name: room?.title || null,
+        content: text.trim()
+      }, auth());
+      setText('');
+      await loadPosts();
+    } catch { setError('Your post was not sent. Please try again.'); }
+    setPosting(false);
   };
 
-  const handleLike = async (postId) => {
-    if (!user) return;
+  const like = async (postId) => {
     try {
-      const res = await axios.post(`${API}/api/community/${postId}/like`, { student_id: studentId }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      if (res.data.liked) {
-        setLikedPosts(prev => [...prev, postId]);
-      } else {
-        setLikedPosts(prev => prev.filter(id => id !== postId));
-      }
-      setPosts(prev => prev.map(p => p.id === postId ? {
-        ...p, like_count: res.data.liked ? Number(p.like_count) + 1 : Number(p.like_count) - 1
-      } : p));
-    } catch (err) { console.log(err); }
+      const res = await axios.post(`${API}/api/community/${postId}/like`, { student_id: userId }, auth());
+      const on = res.data.liked;
+      setLikes(prev => (on ? [...prev, postId] : prev.filter(id => id !== postId)));
+      setPosts(prev => prev.map(p => p.id === postId ? { ...p, like_count: Number(p.like_count || 0) + (on ? 1 : -1) } : p));
+    } catch { setError('Your like was not saved.'); }
   };
 
-  const handleDelete = async (postId) => {
-    try {
-      await axios.delete(`${API}/api/community/${postId}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      setPosts(prev => prev.filter(p => p.id !== postId));
-    } catch (err) { console.log(err); }
+  const deletePost = (id) => async () => {
+    await axios.delete(`${API}/api/community/${id}`, auth());
+    setPosts(prev => prev.filter(p => p.id !== id));
   };
 
-  const handleTabChange = (e, val) => {
-    setActiveTab(val);
-    if (val === 0) setSelectedCourse(null);
+  const confirmDelete = async () => {
+    const { what, run } = pending;
+    setPending(null);
+    try { await run(); } catch { setError(`The ${what} was not deleted.`); }
   };
+
+  // Courses the person is enrolled in come first
+  const rooms = [...courses].sort((a, b) => enrolled.includes(b.id) - enrolled.includes(a.id));
 
   return (
-    <Box style={{ background: '#fafafa', minHeight: '100vh', ...bodyFont }}>
+    <div className="nf">
+      <style>{css}</style>
+      <div className="nf-wrap">
+        <div className="nf-badge"><PeopleIcon fontSize="small" />Community</div>
+        <h1>Learn together, grow together</h1>
+        <p style={{ marginTop: 12 }}>Ask questions, share what you have learned and help other students.</p>
+        <div className="nf-stats">
+          <div className="nf-stat"><ChatBubbleOutlineIcon /><span className="nf-num">{posts.length}</span>posts</div>
+          <div className="nf-stat"><MenuBookIcon /><span className="nf-num">{courses.length}</span>course rooms</div>
+        </div>
 
-      <Box style={{ background: 'white', padding: isMobile ? '40px 20px' : '60px 80px', borderBottom: '1px solid #f0f0f0', position: 'relative', overflow: 'hidden' }}>
-        <Box style={{ position: 'absolute', top: '-60px', right: '-60px', width: '320px', height: '320px', borderRadius: '50%', background: 'linear-gradient(135deg, #e8eaf6, #e3f2fd)', opacity: 0.7 }} />
-        <Box style={{ position: 'absolute', bottom: '-80px', right: '250px', width: '200px', height: '200px', borderRadius: '50%', background: '#fff3e0', opacity: 0.6 }} />
-        <Box style={{ position: 'relative', maxWidth: '700px' }}>
-          <Box style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#e8eaf6', border: '1px solid #1a237e', borderRadius: '30px', padding: '6px 16px', marginBottom: '20px' }}>
-            <PeopleIcon style={{ fontSize: '16px', color: '#1a237e' }} />
-            <Typography variant="body2" style={{ color: '#1a237e', fontWeight: '700' }}>STUDENT COMMUNITY</Typography>
-          </Box>
-          <Typography style={{ fontWeight: '800', color: '#0a0a0a', fontSize: isMobile ? '32px' : '42px', lineHeight: '1.15', marginBottom: '12px', ...fontStyle }}>
-            Learn Together,{' '}
-            <span style={{ background: 'linear-gradient(135deg, #1a237e, #0288d1)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-              Grow Together
-            </span>
-          </Typography>
-          <Typography style={{ color: '#666', fontSize: '16px', lineHeight: '1.7', maxWidth: '540px', ...bodyFont }}>
-            Share what you've learned, ask questions, and help your fellow students. This is your space to grow together.
-          </Typography>
-          <Box style={{ display: 'flex', gap: '24px', marginTop: '24px', flexWrap: 'wrap' }}>
-            {[
-              { label: 'Posts', value: posts.length },
-              { label: 'Courses', value: courses.length },
-              { label: 'Active Rooms', value: courses.length },
-            ].map(stat => (
-              <Box key={stat.label} style={{ textAlign: 'center' }}>
-                <Typography style={{ fontWeight: '800', fontSize: '24px', color: '#1a237e', ...fontStyle }}>{stat.value}</Typography>
-                <Typography variant="caption" style={{ color: '#999', fontWeight: '600', ...bodyFont }}>{stat.label}</Typography>
-              </Box>
+        <div className="nf-layout">
+          <nav className="nf-rooms" aria-label="Course rooms">
+            <button className={!room ? 'nf-btn ghost on' : 'nf-btn ghost'} onClick={() => setRoom(null)}><PublicIcon fontSize="small" />General feed</button>
+            {rooms.map(c => (
+              <button key={c.id} className={room?.id === c.id ? 'nf-btn ghost on' : 'nf-btn ghost'} onClick={() => setRoom(c)}>
+                {enrolled.includes(c.id) ? <SchoolIcon fontSize="small" /> : <MenuBookIcon fontSize="small" />}{c.title}
+              </button>
             ))}
-          </Box>
-        </Box>
-      </Box>
+          </nav>
 
-      <Box style={{ padding: isMobile ? '20px 16px' : '40px 80px', maxWidth: '1400px', margin: '0 auto' }}>
-        <Box style={{ display: 'flex', gap: '28px', alignItems: 'flex-start', flexDirection: isMobile ? 'column' : 'row' }}>
-
-          {!isMobile && (
-            <Box style={{ width: '260px', flexShrink: 0, position: 'sticky', top: '84px' }}>
-              <Card elevation={0} style={{ borderRadius: '20px', border: '1px solid #f0f0f0', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-                <Box style={{ background: 'linear-gradient(135deg, #1a237e, #283593)', padding: '20px 20px 16px' }}>
-                  <Typography style={{ fontWeight: '800', color: 'white', fontSize: '15px', ...fontStyle }}>📚 Course Rooms</Typography>
-                  <Typography variant="caption" style={{ color: 'rgba(255,255,255,0.7)', ...bodyFont }}>Discuss by subject</Typography>
-                </Box>
-                <Box style={{ padding: '12px' }}>
-                  <Box onClick={() => { setSelectedCourse(null); setActiveTab(0); }}
-                    style={{ padding: '10px 12px', borderRadius: '10px', cursor: 'pointer', backgroundColor: activeTab === 0 ? '#e8eaf6' : 'transparent', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '10px', transition: 'background 0.2s' }}>
-                    <Box style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'linear-gradient(135deg, #1a237e, #0288d1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Typography style={{ color: 'white', fontSize: '14px' }}>🌍</Typography>
-                    </Box>
-                    <Box>
-                      <Typography style={{ fontWeight: '700', fontSize: '13px', color: activeTab === 0 ? '#1a237e' : '#333', ...fontStyle }}>General Feed</Typography>
-                      <Typography variant="caption" style={{ color: '#999', ...bodyFont }}>All posts</Typography>
-                    </Box>
-                  </Box>
-                  <Divider style={{ margin: '8px 0' }} />
-                  {courses.map((course, i) => (
-                    <Box key={course.id}
-                      onClick={() => { setSelectedCourse(course); setActiveTab(1); }}
-                      style={{ padding: '10px 12px', borderRadius: '10px', cursor: 'pointer', backgroundColor: selectedCourse?.id === course.id ? '#e8eaf6' : 'transparent', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '10px', transition: 'background 0.2s' }}>
-                      <Box style={{ width: '32px', height: '32px', borderRadius: '8px', background: courseColors[i % courseColors.length], display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <Typography style={{ color: 'white', fontSize: '12px', fontWeight: '800' }}>{course.title?.charAt(0)}</Typography>
-                      </Box>
-                      <Box style={{ minWidth: 0 }}>
-                        <Typography style={{ fontWeight: '700', fontSize: '12px', color: selectedCourse?.id === course.id ? '#1a237e' : '#333', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...fontStyle }}>
-                          {course.title}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  ))}
-                </Box>
-              </Card>
-            </Box>
-          )}
-
-          <Box style={{ flex: 1, minWidth: 0 }}>
-            {isMobile && (
-              <Tabs value={activeTab} onChange={handleTabChange} style={{ marginBottom: '16px' }}
-                sx={{ '& .MuiTabs-indicator': { backgroundColor: '#1a237e' }, '& .MuiTab-root': { textTransform: 'none', fontWeight: '700', fontFamily: "'Inter', sans-serif" }, '& .Mui-selected': { color: '#1a237e !important' } }}>
-                <Tab label="🌍 General" />
-                <Tab label="📚 Courses" />
-              </Tabs>
-            )}
-
-            {isMobile && activeTab === 1 && (
-              <Box style={{ display: 'flex', gap: '8px', overflowX: 'auto', marginBottom: '16px', paddingBottom: '4px' }}>
-                {courses.map((course, i) => (
-                  <Chip key={course.id} label={course.title}
-                    onClick={() => setSelectedCourse(course)}
-                    style={{ flexShrink: 0, backgroundColor: selectedCourse?.id === course.id ? '#1a237e' : '#f0f0f0', color: selectedCourse?.id === course.id ? 'white' : '#333', fontWeight: '700', cursor: 'pointer' }} />
-                ))}
-              </Box>
-            )}
-
-            {(selectedCourse || activeTab === 0) && (
-              <Box style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-                <Box>
-                  <Typography style={{ fontWeight: '800', fontSize: '20px', color: '#0a0a0a', ...fontStyle }}>
-                    {selectedCourse ? `📚 ${selectedCourse.title}` : '🌍 General Feed'}
-                  </Typography>
-                  <Typography variant="caption" style={{ color: '#999', ...bodyFont }}>
-                    {posts.length} post{posts.length !== 1 ? 's' : ''}
-                  </Typography>
-                </Box>
-                {selectedCourse && (
-                  <Button size="small" startIcon={<CloseIcon />}
-                    onClick={() => { setSelectedCourse(null); setActiveTab(0); }}
-                    style={{ textTransform: 'none', color: '#666', ...bodyFont }}>
-                    Clear filter
-                  </Button>
+          <div className="nf-feed">
+            <h2>{room ? room.title : 'General feed'}</h2>
+            <div className="nf-card">
+              <div className="nf-body">
+                {user ? (
+                  <>
+                    <textarea rows={4} aria-label="Your post" value={text} onChange={e => setText(e.target.value)}
+                      placeholder={room ? `Share something about ${room.title}...` : 'Ask a question or share what you have learned...'} />
+                    <button className="nf-btn orange" disabled={!text.trim() || posting} onClick={publish}><SendIcon fontSize="small" />{posting ? 'Posting...' : 'Post'}</button>
+                  </>
+                ) : (
+                  <>
+                    <p>Log in to join the conversation.</p>
+                    <a className="nf-btn" href="/login" style={{ textDecoration: 'none' }}>Log in</a>
+                  </>
                 )}
-              </Box>
-            )}
+              </div>
+            </div>
 
-            {user ? (
-              <Card elevation={0} style={{ borderRadius: '20px', border: '2px solid #e8eaf6', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', marginBottom: '24px' }}>
-                <CardContent style={{ padding: isMobile ? '18px' : '24px' }}>
-                  <Box style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                    <Avatar style={{ width: '42px', height: '42px', fontSize: '15px', fontWeight: '800', background: 'linear-gradient(135deg, #1a237e, #0288d1)', flexShrink: 0 }}>
-                      {getInitials(studentName)}
-                    </Avatar>
-                    <Box style={{ flex: 1 }}>
-                      <TextField fullWidth multiline rows={3}
-                        placeholder={selectedCourse ? `Share something about ${selectedCourse.title}...` : "Share what you've learned, ask a question, or help a fellow student..."}
-                        value={newPost} onChange={e => setNewPost(e.target.value)}
-                        variant="outlined"
-                        InputProps={{ style: { borderRadius: '14px', fontSize: '14px', ...bodyFont } }}
-                      />
-                      <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px', flexWrap: 'wrap', gap: '10px' }}>
-                        <Box style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                          {selectedCourse ? (
-                            <Chip label={`📚 ${selectedCourse.title}`} size="small"
-                              onDelete={() => setSelectedCourse(null)}
-                              style={{ backgroundColor: '#e8eaf6', color: '#1a237e', fontWeight: '700' }} />
-                          ) : (
-                            <Typography variant="caption" style={{ color: '#bbb', alignSelf: 'center', ...bodyFont }}>
-                              Posting to General Feed
-                            </Typography>
-                          )}
-                        </Box>
-                        <Button variant="contained" onClick={handlePost}
-                          disabled={!newPost.trim() || posting}
-                          endIcon={posting ? <CircularProgress size={16} style={{ color: 'white' }} /> : <SendIcon />}
-                          style={{ backgroundColor: newPost.trim() ? '#1a237e' : '#e0e0e0', borderRadius: '10px', textTransform: 'none', fontWeight: '700', padding: '8px 20px', boxShadow: 'none', ...bodyFont }}>
-                          Post
-                        </Button>
-                      </Box>
-                    </Box>
-                  </Box>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card elevation={0} style={{ borderRadius: '20px', border: '1px solid #f0f0f0', marginBottom: '24px', textAlign: 'center', padding: '24px' }}>
-                <Typography style={{ color: '#666', fontWeight: '600', marginBottom: '12px', ...bodyFont }}>
-                  Login to join the conversation 👋
-                </Typography>
-                <Button variant="contained" href="/login"
-                  style={{ backgroundColor: '#1a237e', borderRadius: '10px', textTransform: 'none', fontWeight: '700', boxShadow: 'none', ...bodyFont }}>
-                  Login to Post
-                </Button>
-              </Card>
-            )}
+            {loading && <p>Loading posts...</p>}
+            {!loading && posts.length === 0 && <p>No posts yet. Be the first to share something.</p>}
+            {posts.map(p => (
+              <PostCard key={p.id} post={p} user={user} name={name} liked={likes.includes(p.id)} onLike={like} onError={setError}
+                onAskDelete={(what, run) => setPending({ what, run: run || deletePost(p.id) })} />
+            ))}
+          </div>
+        </div>
+      </div>
 
-            {loading ? (
-              <Box style={{ display: 'flex', justifyContent: 'center', padding: '60px' }}>
-                <CircularProgress style={{ color: '#1a237e' }} />
-              </Box>
-            ) : posts.length === 0 ? (
-              <Card elevation={0} style={{ borderRadius: '20px', border: '1px solid #f0f0f0', textAlign: 'center', padding: '60px 20px' }}>
-                <Typography style={{ fontSize: '48px', marginBottom: '16px' }}>💬</Typography>
-                <Typography style={{ fontWeight: '800', color: '#333', fontSize: '20px', marginBottom: '8px', ...fontStyle }}>
-                  No posts yet!
-                </Typography>
-                <Typography style={{ color: '#999', ...bodyFont }}>
-                  Be the first to share something in {selectedCourse ? selectedCourse.title : 'the community'}.
-                </Typography>
-              </Card>
-            ) : (
-              posts.map(post => (
-                <PostCard key={post.id} post={post} studentId={studentId}
-                  studentName={studentName} userRole={userRole}
-                  likedPosts={likedPosts} onLike={handleLike}
-                  onDelete={handleDelete} isMobile={isMobile} />
-              ))
-            )}
-          </Box>
+      <Dialog open={!!pending} onClose={() => setPending(null)}>
+        <DialogTitle>Delete this {pending?.what}?</DialogTitle>
+        <DialogContent>This cannot be undone.</DialogContent>
+        <DialogActions style={{ padding: '12px 24px 24px', gap: 8 }}>
+          <button className="nf-btn ghost" onClick={() => setPending(null)}>Cancel</button>
+          <button className="nf-btn red" onClick={confirmDelete}>Delete</button>
+        </DialogActions>
+      </Dialog>
 
-          {!isMobile && enrolledCourses.length > 0 && (
-            <Box style={{ width: '220px', flexShrink: 0, position: 'sticky', top: '84px' }}>
-              <Card elevation={0} style={{ borderRadius: '20px', border: '1px solid #f0f0f0', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
-                <Box style={{ background: 'linear-gradient(135deg, #ff6f00, #ef6c00)', padding: '16px 20px' }}>
-                  <Typography style={{ fontWeight: '800', color: 'white', fontSize: '14px', ...fontStyle }}>🎓 My Courses</Typography>
-                  <Typography variant="caption" style={{ color: 'rgba(255,255,255,0.8)', ...bodyFont }}>Post to your rooms</Typography>
-                </Box>
-                <Box style={{ padding: '10px' }}>
-                  {enrolledCourses.map((course, i) => (
-                    <Box key={course.id} onClick={() => { setSelectedCourse(course); setActiveTab(1); }}
-                      style={{ padding: '8px 10px', borderRadius: '10px', cursor: 'pointer', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '8px', transition: 'background 0.2s', backgroundColor: selectedCourse?.id === course.id ? '#fff3e0' : 'transparent' }}
-                      onMouseEnter={e => e.currentTarget.style.backgroundColor = '#fff8f0'}
-                      onMouseLeave={e => e.currentTarget.style.backgroundColor = selectedCourse?.id === course.id ? '#fff3e0' : 'transparent'}>
-                      <Box style={{ width: '28px', height: '28px', borderRadius: '6px', background: courseColors[i % courseColors.length], display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <Typography style={{ color: 'white', fontSize: '11px', fontWeight: '800' }}>{course.title?.charAt(0)}</Typography>
-                      </Box>
-                      <Typography style={{ fontWeight: '600', fontSize: '12px', color: '#333', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...fontStyle }}>
-                        {course.title}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Box>
-              </Card>
-            </Box>
-          )}
-        </Box>
-      </Box>
-    </Box>
+      <Snackbar open={!!error} autoHideDuration={6000} onClose={() => setError('')}>
+        <Alert severity="error" onClose={() => setError('')}>{error}</Alert>
+      </Snackbar>
+    </div>
   );
 }
 
