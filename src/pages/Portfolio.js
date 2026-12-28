@@ -14,8 +14,8 @@ function Portfolio() {
     'Computer Hardware & Software Technician'
   ];
 
-  const fontStyle = { fontFamily: "'Space Grotesk', sans-serif" };
-  const bodyFont = { fontFamily: "'Inter', sans-serif" };
+  const fontStyle = { fontFamily: "'Bricolage Grotesque', sans-serif" };
+  const bodyFont = { fontFamily: "'Figtree', sans-serif" };
 
   useEffect(() => {
     const type = () => {
@@ -102,16 +102,16 @@ function Portfolio() {
   };
 
   const services = [
-    { icon: '💻', title: 'Software Development', color: '#1a237e', bg: 'linear-gradient(135deg,#1a237e,#283593)', items: ['Full-stack Web Development', 'React & Next.js', 'Node.js', 'REST APIs', 'Database Design', 'AI Integration', 'Payment Gateway Integration'] },
+    { icon: '💻', title: 'Software Development', color: '#202973', bg: 'linear-gradient(135deg,#202973,#283593)', items: ['Full-stack Web Development', 'React & Next.js', 'Node.js', 'REST APIs', 'Database Design', 'AI Integration', 'Payment Gateway Integration'] },
     { icon: '🛒', title: 'E-commerce Solutions', color: '#0288d1', bg: 'linear-gradient(135deg,#0277bd,#0288d1)', items: ['Custom Online Stores', 'Multi-vendor Marketplace', 'Inventory Management', 'Order Management', 'Business Analytics', 'Vendor Dashboard'] },
     { icon: '📚', title: 'Education', color: '#2e7d32', bg: 'linear-gradient(135deg,#2e7d32,#4caf50)', items: ['Founder, Nairafame Academy', 'Mathematics Teacher', 'WAEC & NECO Exam Prep', 'Curriculum Development', 'Educational Content Creation'] },
     { icon: '🔬', title: 'Scientific & Numerical Computing', color: '#00695c', bg: 'linear-gradient(135deg,#00695c,#00897b)', items: ['Finite Volume Method (FVM)', 'Upwind Scheme Implementation', 'MUSCL Reconstruction', 'Advection-Diffusion Modeling', 'River Pollutant Transport', 'Numerical Simulation Tools'] },
-    { icon: '🖥', title: 'Computer Repair', color: '#e65100', bg: 'linear-gradient(135deg,#e65100,#ff6f00)', items: ['Laptop & Desktop Repair', 'Windows Installation', 'Software Installation', 'Virus Removal', 'System Optimization', 'Hardware Upgrades', 'Data Backup & Recovery'] },
+    { icon: '🖥', title: 'Computer Repair', color: '#e65100', bg: 'linear-gradient(135deg,#e65100,#ed772f)', items: ['Laptop & Desktop Repair', 'Windows Installation', 'Software Installation', 'Virus Removal', 'System Optimization', 'Hardware Upgrades', 'Data Backup & Recovery'] },
     { icon: '🎯', title: 'Business Digitalization', color: '#6a1b9a', bg: 'linear-gradient(135deg,#6a1b9a,#9c27b0)', items: ['Business Websites', 'Online Presence Setup', 'Website Maintenance', 'Technical Consulting'] },
   ];
 
   const skillCategories = [
-    { title: 'Programming', icon: '⌨️', color: '#1a237e', skills: [{ name: 'JavaScript', level: 95 }, { name: 'TypeScript', level: 85 }, { name: 'HTML', level: 98 }, { name: 'CSS', level: 92 }, { name: 'SQL', level: 80 }] },
+    { title: 'Programming', icon: '⌨️', color: '#202973', skills: [{ name: 'JavaScript', level: 95 }, { name: 'TypeScript', level: 85 }, { name: 'HTML', level: 98 }, { name: 'CSS', level: 92 }, { name: 'SQL', level: 80 }] },
     { title: 'Frameworks', icon: '🔧', color: '#0288d1', skills: [{ name: 'React', level: 93 }, { name: 'Next.js', level: 85 }, { name: 'Node.js', level: 88 }, { name: 'Express', level: 86 }] },
     { title: 'Databases', icon: '🗄', color: '#2e7d32', skills: [{ name: 'PostgreSQL', level: 88 }, { name: 'MySQL', level: 82 }, { name: 'MongoDB', level: 78 }] },
     { title: 'Tools & IT', icon: '🛠', color: '#e65100', skills: [{ name: 'Git & GitHub', level: 90 }, { name: 'VS Code', level: 95 }, { name: 'Figma', level: 75 }, { name: 'Networking', level: 80 }, { name: 'Hardware Repair', level: 90 }] },
@@ -121,13 +121,14 @@ function Portfolio() {
     <div style={{ overflowX: 'hidden', ...bodyFont }}>
 
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap');
         .port-nav { position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,0,0,0.06);transition:box-shadow 0.3s; }
         .port-nav.scrolled { box-shadow:0 2px 20px rgba(0,0,0,0.08); }
         .port-nav-inner { max-width:1280px;margin:0 auto;padding:0 80px;height:72px;display:flex;align-items:center;justify-content:space-between; }
         .port-nav-links { display:flex;gap:32px;list-style:none; }
         .port-nav-links a { font-size:14px;font-weight:500;color:#555;transition:color 0.2s;text-decoration:none;position:relative; }
-        .port-nav-links a:hover { color:#1a237e; }
-        .port-nav-links a::after { content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:#ff6f00;transition:width 0.3s;border-radius:2px; }
+        .port-nav-links a:hover { color:#202973; }
+        .port-nav-links a::after { content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:#ed772f;transition:width 0.3s;border-radius:2px; }
         .port-nav-links a:hover::after { width:100%; }
         .reveal { opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease; }
         .reveal.visible { opacity:1;transform:translateY(0); }
@@ -196,20 +197,30 @@ function Portfolio() {
         @media (max-width:520px) {
           .grid-skills { grid-template-columns:1fr !important; }
         }
+      
+        .grid-hero { background:#202973 !important; min-height:auto !important; padding-top:120px !important; padding-bottom:64px !important; }
+        .grid-hero > div:first-child h1 { color:#fff !important; font-size:44px !important; }
+        .grid-hero > div:first-child p, .hero-tags span { color:#dfe2ef !important; }
+        .grid-hero > div:first-child > div:nth-child(3) span { color:#fff !important; }
+        .hero-buttons button { border-radius:12px !important; border:2px solid #fff !important; color:#fff !important; background:transparent !important; box-shadow:none !important; }
+        .hero-buttons button:first-child { background:#ed772f !important; border-color:#ed772f !important; color:#171a33 !important; box-shadow:0 5px 0 #a94d12 !important; }
+        .hcm-card { background:rgba(255,255,255,.08) !important; box-shadow:none !important; max-width:440px !important; }
+        .grid-services > div, .grid-projects > div, .grid-skills > div, .grid-testimonials > div { border:1px solid #e6e8f2 !important; box-shadow:0 6px 0 #dadded, 0 14px 28px rgba(32,41,115,.10) !important; }
+        @media (max-width:768px) { .grid-hero { padding-top:100px !important; } .grid-hero > div:first-child h1 { font-size:32px !important; } }
       `}</style>
 
       {/* NAV */}
       <nav className="port-nav" id="portNav">
         <div className="port-nav-inner">
-          <div style={{ display:'flex',alignItems:'center',gap:'10px',...fontStyle,fontWeight:800,fontSize:'18px',color:'#1a237e' }}>
-            <span style={{ color:'#ff6f00' }}>Oyekola</span>Toheeb
+          <div style={{ display:'flex',alignItems:'center',gap:'10px',...fontStyle,fontWeight:800,fontSize:'18px',color:'#202973' }}>
+            <span style={{ color:'#ed772f' }}>Oyekola</span>Toheeb
           </div>
           <ul className="port-nav-links">
             <li><a href="#about">About</a></li>
             <li><a href="#services">Services</a></li>
             <li><a href="#projects">Projects</a></li>
             <li><a href="#skills">Skills</a></li>
-            <li><a href="#contact" style={{ color:'#ff6f00',fontWeight:700,border:'2px solid #ff6f00',padding:'8px 20px',borderRadius:'8px' }}>Hire Me</a></li>
+            <li><a href="#contact" style={{ color:'#ed772f',fontWeight:700,border:'2px solid #ed772f',padding:'8px 20px',borderRadius:'8px' }}>Hire Me</a></li>
           </ul>
         </div>
       </nav>
@@ -217,21 +228,21 @@ function Portfolio() {
       {/* HERO */}
       <section className="grid-hero hero-pad" style={{ background:'white',padding:'140px 80px 100px' }}>
         <div style={{ maxWidth:'580px',width:'100%' }}>
-          <div style={{ display:'inline-flex',alignItems:'center',gap:'8px',background:'#fff3e0',border:'1px solid #ff6f00',borderRadius:'30px',padding:'8px 20px',marginBottom:'30px' }}>
+          <div style={{ display:'inline-flex',alignItems:'center',gap:'8px',background:'#fff3e0',border:'1px solid #ed772f',borderRadius:'30px',padding:'8px 20px',marginBottom:'30px' }}>
             <span>🇳🇬</span>
-            <span style={{ color:'#ff6f00',fontWeight:600,fontSize:'13px' }}>Technology Entrepreneur & Educator</span>
+            <span style={{ color:'#ed772f',fontWeight:600,fontSize:'13px' }}>Technology Entrepreneur & Educator</span>
           </div>
           <h1 className="section-title-m" style={{ fontWeight:800,fontSize:'52px',lineHeight:1.1,color:'#0a0a0a',marginBottom:'16px',...fontStyle }}>Oyekola Toheeb</h1>
           <div style={{ fontSize:'18px',fontWeight:500,color:'#555',marginBottom:'8px',minHeight:'28px' }}>
-            <span style={{ color:'#1a237e',borderBottom:'4px solid #ff6f00',paddingBottom:'2px' }}>{typingText}</span>
+            <span style={{ color:'#202973',borderBottom:'4px solid #ed772f',paddingBottom:'2px' }}>{typingText}</span>
           </div>
           <p style={{ fontSize:'17px',color:'#555',lineHeight:1.8,marginBottom:'36px',maxWidth:'520px' }}>
             I build software that solves real-world problems, empower students through technology-driven education, and provide reliable computer repair and IT solutions.
           </p>
           <div className="hero-buttons">
-            <button onClick={() => document.getElementById('projects').scrollIntoView({behavior:'smooth'})} style={{ background:'#1a237e',color:'white',padding:'15px 36px',fontSize:'15px',fontWeight:700,borderRadius:'8px',border:'none',cursor:'pointer',boxShadow:'0 4px 15px rgba(26,35,126,0.3)',display:'inline-flex',alignItems:'center',gap:'8px',...bodyFont }}>View My Projects →</button>
-            <button onClick={() => document.getElementById('contact').scrollIntoView({behavior:'smooth'})} style={{ background:'transparent',color:'#1a237e',padding:'15px 36px',fontSize:'15px',fontWeight:600,borderRadius:'8px',border:'2px solid #1a237e',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'8px',...bodyFont }}>Hire Me</button>
-            <button style={{ background:'transparent',color:'#ff6f00',padding:'15px 36px',fontSize:'15px',fontWeight:600,borderRadius:'8px',border:'2px solid #ff6f00',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'8px',...bodyFont }}>⬇ Download CV</button>
+            <button onClick={() => document.getElementById('projects').scrollIntoView({behavior:'smooth'})} style={{ background:'#202973',color:'white',padding:'15px 36px',fontSize:'15px',fontWeight:700,borderRadius:'8px',border:'none',cursor:'pointer',boxShadow:'0 4px 15px rgba(26,35,126,0.3)',display:'inline-flex',alignItems:'center',gap:'8px',...bodyFont }}>View My Projects →</button>
+            <button onClick={() => document.getElementById('contact').scrollIntoView({behavior:'smooth'})} style={{ background:'transparent',color:'#202973',padding:'15px 36px',fontSize:'15px',fontWeight:600,borderRadius:'8px',border:'2px solid #202973',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'8px',...bodyFont }}>Hire Me</button>
+            <button style={{ background:'transparent',color:'#ed772f',padding:'15px 36px',fontSize:'15px',fontWeight:600,borderRadius:'8px',border:'2px solid #ed772f',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'8px',...bodyFont }}>⬇ Download CV</button>
           </div>
           <div className="hero-tags">
             {['Founder of Cartunde', 'Founder of Nairafame Academy', '3+ Years Experience'].map((t,i) => (
@@ -240,15 +251,15 @@ function Portfolio() {
           </div>
         </div>
 
-        <div className="hcm-card" style={{ flex:1,minWidth:0,width:'100%',maxWidth:'520px',background:'linear-gradient(135deg,#1a237e,#0288d1)',borderRadius:'20px',padding:'28px',boxShadow:'0 20px 60px rgba(26,35,126,0.2)' }}>
+        <div className="hcm-card" style={{ flex:1,minWidth:0,width:'100%',maxWidth:'520px',background:'#202973',borderRadius:'20px',padding:'28px',boxShadow:'0 20px 60px rgba(26,35,126,0.2)' }}>
           <div className="hcm-inner" style={{ background:'white',borderRadius:'12px',padding:'20px',marginBottom:'14px' }}>
-            <div className="hcm-name" style={{ ...fontStyle,fontWeight:700,color:'#1a237e',fontSize:'17px',marginBottom:'2px' }}>Toheeb Oyekola 👋</div>
+            <div className="hcm-name" style={{ ...fontStyle,fontWeight:700,color:'#202973',fontSize:'17px',marginBottom:'2px' }}>Toheeb Oyekola 👋</div>
             <div className="hcm-role" style={{ fontSize:'13px',color:'#999',marginBottom:'14px' }}>Software Engineer & Educator</div>
             <div className="hcm-progress-label" style={{ fontSize:'13px',color:'#555',marginBottom:'5px' }}>Projects Completed</div>
             <div className="hcm-progress-bar" style={{ background:'#e0e0e0',borderRadius:'5px',height:'8px',overflow:'hidden' }}>
-              <div id="heroProgress" style={{ background:'linear-gradient(90deg,#1a237e,#0288d1)',borderRadius:'5px',height:'100%',width:'0%',transition:'width 1.5s ease' }}></div>
+              <div id="heroProgress" style={{ background:'#ed772f',borderRadius:'5px',height:'100%',width:'0%',transition:'width 1.5s ease' }}></div>
             </div>
-            <div className="hcm-progress-text" style={{ fontSize:'13px',color:'#1a237e',fontWeight:700,marginTop:'5px' }}><span id="heroProgressText">0</span> Complete</div>
+            <div className="hcm-progress-text" style={{ fontSize:'13px',color:'#202973',fontWeight:700,marginTop:'5px' }}><span id="heroProgressText">0</span> Complete</div>
           </div>
           <div className="hcm-grid" style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px' }}>
             {[{v:'55',l:'Projects Built'},{v:'400',l:'Students Taught'},{v:'100',l:'Devices Repaired'},{v:'30',l:'Happy Clients'}].map((s,i) => (
@@ -262,10 +273,10 @@ function Portfolio() {
       </section>
 
       {/* ABOUT */}
-      <section id="about" className="section-pad" style={{ padding:'100px 80px',background:'#f0f2f8' }}>
+      <section id="about" className="section-pad" style={{ padding:'64px 80px',background:'#f7f8fc' }}>
         <div style={{ maxWidth:'800px' }}>
           <div className="reveal">
-            <div style={{ color:'#ff6f00',fontWeight:700,fontSize:'14px',marginBottom:'10px',letterSpacing:'0.5px' }}>ABOUT ME</div>
+            <div style={{ color:'#ed772f',fontWeight:700,fontSize:'14px',marginBottom:'10px',letterSpacing:'0.5px' }}>ABOUT ME</div>
             <h2 className="section-title-m" style={{ fontWeight:800,color:'#0a0a0a',lineHeight:1.2,fontSize:'36px',...fontStyle }}>Building solutions at the intersection of technology and education</h2>
           </div>
           <div className="reveal reveal-delay-1" style={{ fontSize:'17px',color:'#555',lineHeight:1.9,marginTop:'32px' }}>
@@ -274,17 +285,17 @@ function Portfolio() {
             <p style={{ marginTop:'20px' }}>I also developed a <strong>1D River Pollutant Transport Simulation Tool</strong> using the Finite Volume Method (FVM), implementing both Upwind and MUSCL schemes for accurate advection-diffusion modeling — a core part of my academic research in environmental engineering.</p>
             <p style={{ marginTop:'20px' }}>Beyond software development, I provide professional computer hardware and software repair services, helping individuals and businesses maintain reliable IT systems.</p>
           </div>
-          <div className="reveal reveal-delay-2" style={{ marginTop:'32px',padding:'24px 28px',background:'white',borderLeft:'5px solid #ff6f00',borderRadius:'0 16px 16px 0',boxShadow:'0 4px 16px rgba(0,0,0,0.06)' }}>
-            <div style={{ ...fontStyle,fontWeight:700,color:'#1a237e',fontSize:'14px',marginBottom:'8px' }}>🎯 My Mission</div>
+          <div className="reveal reveal-delay-2" style={{ marginTop:'32px',padding:'24px 28px',background:'white',borderLeft:'5px solid #ed772f',borderRadius:'0 16px 16px 0',boxShadow:'0 4px 16px rgba(0,0,0,0.06)' }}>
+            <div style={{ ...fontStyle,fontWeight:700,color:'#202973',fontSize:'14px',marginBottom:'8px' }}>🎯 My Mission</div>
             <div style={{ fontSize:'16px',color:'#555',lineHeight:1.7,fontStyle:'italic' }}>To build innovative digital solutions that improve education, business, and technology across Africa.</div>
           </div>
         </div>
       </section>
 
       {/* SERVICES */}
-      <section id="services" className="section-pad" style={{ padding:'100px 80px',background:'white' }}>
+      <section id="services" className="section-pad" style={{ padding:'64px 80px',background:'white' }}>
         <div className="reveal" style={{ maxWidth:'500px',marginBottom:'60px' }}>
-          <div style={{ color:'#ff6f00',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>WHAT I DO</div>
+          <div style={{ color:'#ed772f',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>WHAT I DO</div>
           <h2 className="section-title-m" style={{ fontWeight:800,color:'#0a0a0a',fontSize:'36px',...fontStyle }}>Everything you need in one place</h2>
         </div>
         <div className="grid-services">
@@ -312,7 +323,7 @@ function Portfolio() {
             </div>
           ))}
           <div className="reveal reveal-delay-3" onClick={() => document.getElementById('contact').scrollIntoView({behavior:'smooth'})}
-            style={{ background:'linear-gradient(135deg,#1a237e,#0288d1)',borderRadius:'20px',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',minHeight:'300px',transition:'transform 0.3s' }}
+            style={{ background:'#202973',borderRadius:'20px',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',minHeight:'300px',transition:'transform 0.3s' }}
             onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-8px)'} onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
             <div style={{ width:'80px',height:'80px',borderRadius:'50%',background:'rgba(255,255,255,0.15)',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:'20px',fontSize:'36px' }}>💬</div>
             <div style={{ ...fontStyle,fontWeight:800,fontSize:'22px',color:'white',marginBottom:'10px' }}>Need Something Custom?</div>
@@ -323,17 +334,17 @@ function Portfolio() {
       </section>
 
       {/* PROJECTS */}
-      <section id="projects" className="section-pad" style={{ padding:'100px 80px',background:'#f0f2f8' }}>
+      <section id="projects" className="section-pad" style={{ padding:'64px 80px',background:'#f7f8fc' }}>
         <div className="reveal" style={{ maxWidth:'500px',marginBottom:'60px' }}>
-          <div style={{ color:'#ff6f00',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>FEATURED PROJECTS</div>
+          <div style={{ color:'#ed772f',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>FEATURED PROJECTS</div>
           <h2 className="section-title-m" style={{ fontWeight:800,color:'#0a0a0a',fontSize:'36px',...fontStyle }}>Things I've built</h2>
         </div>
         <div className="grid-projects">
           {[
-            { title:'Cartunde', desc:'A modern multi-vendor e-commerce platform where businesses can create their own online stores, manage products, accept payments, and track sales.', badge:'E-Commerce', badgeBg:'linear-gradient(135deg,#1a237e,#283593)', img:'https://picsum.photos/seed/cartunde-ecomm/600/400.jpg', tags:[{t:'React',c:'#1a237e'},{t:'Node.js',c:'#0288d1'},{t:'PostgreSQL',c:'#2e7d32'},{t:'AI',c:'#c62828'},{t:'Paystack',c:'#e65100'},{t:'Flutterwave',c:'#6a1b9a'}] },
-            { title:'Nairafame Academy', desc:'An online mathematics learning platform providing interactive lessons, quizzes, and WAEC-standard examinations for Nigerian students.', badge:'Education', badgeBg:'linear-gradient(135deg,#2e7d32,#4caf50)', img:'https://picsum.photos/seed/nairafame-math/600/400.jpg', tags:[{t:'Video Lessons',c:'#1a237e'},{t:'CBT Tests',c:'#0288d1'},{t:'Progress Tracking',c:'#2e7d32'},{t:'AI Tutor',c:'#c62828'},{t:'Math Resources',c:'#e65100'}] },
-            { title:'River Pollutant Transport Model', desc:'A 1D numerical tool for simulating pollutant transport in rivers using the Finite Volume Method (FVM). Implements Upwind and MUSCL schemes for accurate advection-diffusion modeling.', badge:'Research', badgeBg:'linear-gradient(135deg,#00695c,#00897b)', img:'https://picsum.photos/seed/river-pollutant-fvm/600/400.jpg', tags:[{t:'Finite Volume Method',c:'#00695c'},{t:'Upwind Scheme',c:'#0277bd'},{t:'MUSCL Scheme',c:'#1a237e'},{t:'Advection-Diffusion',c:'#e65100'},{t:'Numerical Modeling',c:'#6a1b9a'}] },
-            { title:'Computer Repair Services', desc:'Professional repair and maintenance for laptops and desktop computers, serving individuals and businesses with reliable IT support.', badge:'IT Services', badgeBg:'linear-gradient(135deg,#e65100,#ff6f00)', img:'https://picsum.photos/seed/pc-repair-oyk/600/400.jpg', tags:[{t:'Hardware Diagnostics',c:'#e65100'},{t:'Windows Install',c:'#1a237e'},{t:'SSD Upgrades',c:'#0288d1'},{t:'Data Recovery',c:'#2e7d32'}] },
+            { title:'Cartunde', desc:'A modern multi-vendor e-commerce platform where businesses can create their own online stores, manage products, accept payments, and track sales.', badge:'E-Commerce', badgeBg:'linear-gradient(135deg,#202973,#283593)', img:'https://picsum.photos/seed/cartunde-ecomm/600/400.jpg', tags:[{t:'React',c:'#202973'},{t:'Node.js',c:'#0288d1'},{t:'PostgreSQL',c:'#2e7d32'},{t:'AI',c:'#c62828'},{t:'Paystack',c:'#e65100'},{t:'Flutterwave',c:'#6a1b9a'}] },
+            { title:'Nairafame Academy', desc:'An online mathematics learning platform providing interactive lessons, quizzes, and WAEC-standard examinations for Nigerian students.', badge:'Education', badgeBg:'linear-gradient(135deg,#2e7d32,#4caf50)', img:'https://picsum.photos/seed/nairafame-math/600/400.jpg', tags:[{t:'Video Lessons',c:'#202973'},{t:'CBT Tests',c:'#0288d1'},{t:'Progress Tracking',c:'#2e7d32'},{t:'AI Tutor',c:'#c62828'},{t:'Math Resources',c:'#e65100'}] },
+            { title:'River Pollutant Transport Model', desc:'A 1D numerical tool for simulating pollutant transport in rivers using the Finite Volume Method (FVM). Implements Upwind and MUSCL schemes for accurate advection-diffusion modeling.', badge:'Research', badgeBg:'linear-gradient(135deg,#00695c,#00897b)', img:'https://picsum.photos/seed/river-pollutant-fvm/600/400.jpg', tags:[{t:'Finite Volume Method',c:'#00695c'},{t:'Upwind Scheme',c:'#0277bd'},{t:'MUSCL Scheme',c:'#202973'},{t:'Advection-Diffusion',c:'#e65100'},{t:'Numerical Modeling',c:'#6a1b9a'}] },
+            { title:'Computer Repair Services', desc:'Professional repair and maintenance for laptops and desktop computers, serving individuals and businesses with reliable IT support.', badge:'IT Services', badgeBg:'linear-gradient(135deg,#e65100,#ed772f)', img:'https://picsum.photos/seed/pc-repair-oyk/600/400.jpg', tags:[{t:'Hardware Diagnostics',c:'#e65100'},{t:'Windows Install',c:'#202973'},{t:'SSD Upgrades',c:'#0288d1'},{t:'Data Recovery',c:'#2e7d32'}] },
           ].map((proj, i) => (
             <div key={i} className={`reveal reveal-delay-${(i % 3) + 1}`}
               style={{ background:'white',borderRadius:'20px',overflow:'hidden',border:'2px solid #f0f0f0',height:'100%',display:'flex',flexDirection:'column',transition:'transform 0.3s, box-shadow 0.3s' }}
@@ -352,7 +363,7 @@ function Portfolio() {
                     <span key={j} style={{ padding:'5px 12px',borderRadius:'30px',fontSize:'12px',fontWeight:600,border:`1.5px solid ${tag.c}30`,color:tag.c,background:`${tag.c}08` }}>{tag.t}</span>
                   ))}
                 </div>
-                <a href="#" style={{ display:'inline-flex',alignItems:'center',gap:'6px',marginTop:'20px',fontSize:'14px',fontWeight:700,color:'#1a237e',transition:'gap 0.2s' }}
+                <a href="#" style={{ display:'inline-flex',alignItems:'center',gap:'6px',marginTop:'20px',fontSize:'14px',fontWeight:700,color:'#202973',transition:'gap 0.2s' }}
                   onMouseOver={(e) => e.currentTarget.style.gap='10px'} onMouseOut={(e) => e.currentTarget.style.gap='6px'}>View Project →</a>
               </div>
             </div>
@@ -361,9 +372,9 @@ function Portfolio() {
       </section>
 
       {/* SKILLS */}
-      <section id="skills" className="section-pad" style={{ padding:'100px 80px',background:'white' }}>
+      <section id="skills" className="section-pad" style={{ padding:'64px 80px',background:'white' }}>
         <div className="reveal" style={{ maxWidth:'500px',marginBottom:'60px' }}>
-          <div style={{ color:'#ff6f00',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>MY SKILLS</div>
+          <div style={{ color:'#ed772f',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>MY SKILLS</div>
           <h2 className="section-title-m" style={{ fontWeight:800,color:'#0a0a0a',fontSize:'36px',...fontStyle }}>Technologies & tools I work with</h2>
         </div>
         <div className="grid-skills">
@@ -390,10 +401,10 @@ function Portfolio() {
       </section>
 
       {/* WHY WORK WITH ME */}
-      <section className="section-pad" style={{ padding:'100px 80px',background:'#f0f2f8' }}>
+      <section className="section-pad" style={{ padding:'64px 80px',background:'#f7f8fc' }}>
         <div className="grid-why">
           <div className="reveal" style={{ flex:1,minWidth:'300px' }}>
-            <div style={{ color:'#ff6f00',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>WHY WORK WITH ME</div>
+            <div style={{ color:'#ed772f',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>WHY WORK WITH ME</div>
             <h2 className="section-title-m" style={{ fontWeight:800,color:'#0a0a0a',fontSize:'36px',...fontStyle }}>You get more than just a developer</h2>
             <ul style={{ listStyle:'none',marginTop:'32px',display:'flex',flexDirection:'column',gap:'18px' }}>
               {['Deliver clean, scalable solutions','Strong analytical and problem-solving skills','Excellent communication','Passion for education and technology','Reliable technical support'].map((item, i) => (
@@ -405,7 +416,7 @@ function Portfolio() {
             </ul>
           </div>
           <div className="reveal reveal-delay-2" style={{ flex:1,minWidth:'300px',maxWidth:'480px' }}>
-            <div style={{ background:'linear-gradient(135deg,#1a237e,#0288d1)',borderRadius:'20px',padding:'40px',color:'white',position:'relative',overflow:'hidden' }}>
+            <div style={{ background:'#202973',borderRadius:'20px',padding:'40px',color:'white',position:'relative',overflow:'hidden' }}>
               <div style={{ position:'absolute',top:'-40%',right:'-20%',width:'300px',height:'300px',background:'rgba(255,255,255,0.06)',borderRadius:'50%' }}></div>
               <div data-count="3" style={{ ...fontStyle,fontWeight:800,fontSize:'48px',position:'relative',zIndex:1 }}>0</div>
               <div style={{ fontSize:'15px',color:'rgba(255,255,255,0.8)',marginBottom:'24px',position:'relative',zIndex:1 }}>Years of Experience</div>
@@ -423,14 +434,14 @@ function Portfolio() {
       </section>
 
       {/* TESTIMONIALS */}
-      <section id="testimonials" className="section-pad" style={{ padding:'100px 80px',background:'#fafafa' }}>
+      <section id="testimonials" className="section-pad" style={{ padding:'64px 80px',background:'#fafafa' }}>
         <div className="reveal" style={{ textAlign:'center',marginBottom:'60px' }}>
-          <div style={{ color:'#ff6f00',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>TESTIMONIALS</div>
+          <div style={{ color:'#ed772f',fontWeight:700,fontSize:'14px',marginBottom:'10px' }}>TESTIMONIALS</div>
           <h2 className="section-title-m" style={{ fontWeight:800,color:'#0a0a0a',fontSize:'36px',...fontStyle }}>What people say about me</h2>
         </div>
         <div className="grid-testimonials">
           {[
-            { name:'Adebayo K.', role:'Business Owner, Lagos', text:'"Toheeb built our e-commerce platform from scratch. His attention to detail and understanding of business needs made the entire process smooth. Our sales increased by 40% in the first month."', color:'#1a237e' },
+            { name:'Adebayo K.', role:'Business Owner, Lagos', text:'"Toheeb built our e-commerce platform from scratch. His attention to detail and understanding of business needs made the entire process smooth. Our sales increased by 40% in the first month."', color:'#202973' },
             { name:'Fatima M.', role:'SS3 Student, Kano', text:'"Nairafame Academy changed how I see mathematics. The lessons are clear, the quizzes help me practice, and I went from failing to scoring B3 in WAEC. Best platform!"', color:'#2e7d32' },
             { name:'Chidi E.', role:'University Student, Enugu', text:'"My laptop was running slow and overheating. Toheeb diagnosed the issue, upgraded my RAM and SSD, and now it runs like new. Fast, affordable, professional."', color:'#e65100' },
           ].map((t, i) => (
@@ -452,27 +463,27 @@ function Portfolio() {
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="section-pad" style={{ background:'#0a0a0a',padding:'100px 80px',textAlign:'center',color:'white' }}>
+      <section id="contact" className="section-pad" style={{ background:'#0a0a0a',padding:'64px 80px',textAlign:'center',color:'white' }}>
         <div className="reveal" style={{ fontSize:'48px',marginBottom:'20px' }}>📨</div>
         <h2 className="reveal reveal-delay-1" style={{ fontWeight:800,fontSize:'42px',color:'white',marginBottom:'16px',...fontStyle }}>Let's work together.</h2>
         <p className="reveal reveal-delay-2" style={{ color:'rgba(255,255,255,0.7)',fontSize:'17px',maxWidth:'500px',margin:'0 auto 40px',lineHeight:1.7 }}>Whether you need a software solution, an e-commerce store, IT support, or mathematics tutoring — I'm ready to help.</p>
         <div className="contact-links reveal reveal-delay-3">
           {[
-            { label:'📧 Email', href:'mailto:oyekolatoheeb@email.com' },
-            { label:'📱 WhatsApp', href:'https://wa.me/234XXXXXXXXXX' },
+            { label:'📧 Email', href:'mailto:nairafameofficial@gmail.com' },
+            { label:'📱 WhatsApp', href:'https://wa.me/2347080321674' },
             { label:'🌐 GitHub', href:'https://github.com/oyekolatoheeb' },
             { label:'💼 LinkedIn', href:'https://linkedin.com/in/oyekolatoheeb' },
           ].map((link, i) => (
             <a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
               style={{ display:'inline-flex',alignItems:'center',gap:'10px',padding:'16px 28px',borderRadius:'8px',fontSize:'15px',fontWeight:600,border:'2px solid rgba(255,255,255,0.15)',color:'white',transition:'all 0.2s',...bodyFont }}
-              onMouseOver={(e) => { e.currentTarget.style.borderColor='#ff6f00'; e.currentTarget.style.background='rgba(255,111,0,0.1)'; e.currentTarget.style.transform='translateY(-2px)'; }}
+              onMouseOver={(e) => { e.currentTarget.style.borderColor='#ed772f'; e.currentTarget.style.background='rgba(255,111,0,0.1)'; e.currentTarget.style.transform='translateY(-2px)'; }}
               onMouseOut={(e) => { e.currentTarget.style.borderColor='rgba(255,255,255,0.15)'; e.currentTarget.style.background='transparent'; e.currentTarget.style.transform='translateY(0)'; }}>
               {link.label}
             </a>
           ))}
         </div>
         <div className="contact-cta-row reveal reveal-delay-4">
-          <button onClick={() => window.open('https://wa.me/234XXXXXXXXXX','_blank')} style={{ background:'#ff6f00',color:'white',padding:'18px 48px',fontSize:'17px',fontWeight:700,borderRadius:'8px',border:'none',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'8px',boxShadow:'0 4px 15px rgba(255,111,0,0.3)',...bodyFont }}>Start a Conversation →</button>
+          <button onClick={() => window.open('https://wa.me/2347080321674','_blank')} style={{ background:'#ed772f',color:'white',padding:'18px 48px',fontSize:'17px',fontWeight:700,borderRadius:'8px',border:'none',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'8px',boxShadow:'0 4px 15px rgba(255,111,0,0.3)',...bodyFont }}>Start a Conversation →</button>
           <button style={{ background:'transparent',color:'white',padding:'18px 48px',fontSize:'17px',fontWeight:600,borderRadius:'8px',border:'2px solid rgba(255,255,255,0.3)',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'8px',...bodyFont }}>⬇ Download CV</button>
         </div>
       </section>
@@ -480,8 +491,8 @@ function Portfolio() {
       {/* FOOTER */}
       <footer className="footer-pad grid-footer" style={{ background:'#050505',padding:'60px 80px',color:'white' }}>
         <div style={{ display:'flex',alignItems:'center',gap:'10px' }}>
-          <span style={{ color:'#ff6f00' }}>🎓</span>
-          <span style={{ ...fontStyle,fontWeight:800,fontSize:'16px' }}>Oyekola<span style={{ color:'#ff6f00' }}>Toheeb</span></span>
+          <span style={{ color:'#ed772f' }}>🎓</span>
+          <span style={{ ...fontStyle,fontWeight:800,fontSize:'16px' }}>Oyekola<span style={{ color:'#ed772f' }}>Toheeb</span></span>
         </div>
         <span style={{ fontSize:'13px',color:'rgba(255,255,255,0.4)' }}>Software Engineer • Educator • Entrepreneur</span>
         <hr style={{ border:'none',borderTop:'1px solid rgba(255,255,255,0.08)',width:'100%',margin:'0' }} />
