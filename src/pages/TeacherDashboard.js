@@ -1,66 +1,83 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import {
-  Alert,
-  Badge,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  TextField,
-  Typography,
-  useMediaQuery
-} from '@mui/material';
+import { Alert, Badge, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SchoolIcon from '@mui/icons-material/School';
 import PeopleIcon from '@mui/icons-material/People';
-import PlayCircleFilledIcon from '@mui/icons-material/PlayCircleFilled';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../AuthContext';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import AssignmentLateIcon from '@mui/icons-material/AssignmentLate';
 import ForumIcon from '@mui/icons-material/Forum';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 
-const API = 'https://eduplatform-api-pol1.onrender.com';
+const API = process.env.REACT_APP_API_URL || 'https://eduplatform-api-pol1.onrender.com';
+const auth = () => ({ headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+const empty = { title: '', description: '' };
+
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap');
+.nf { background:#f7f8fc; min-height:100vh; color:#171a33; font-family:'Figtree',sans-serif; }
+.nf-wrap { max-width:1120px; margin:0 auto; padding:32px 20px 56px; }
+.nf h1, .nf h2, .nf h3, .nf .nf-num { font-family:'Bricolage Grotesque',sans-serif; margin:0; }
+.nf h1 { font-size:clamp(30px,4vw,44px); line-height:1.1; }
+.nf h2 { font-size:25px; }
+.nf h3 { font-size:19px; }
+.nf p { margin:0; line-height:1.55; color:#575c78; }
+.nf-top { display:grid; grid-template-columns:1.1fr 1fr; gap:24px; align-items:center; }
+.nf-next { background:#202973; border-radius:24px; padding:28px; }
+.nf-next h2, .nf-next p { color:#fff; }
+.nf-next p { margin:8px 0 20px; }
+.nf-badge { display:inline-flex; align-items:center; gap:8px; background:#fdf3e2; color:#202973; font-weight:700; border-radius:999px; padding:7px 16px; margin-bottom:16px; }
+.nf h2 { display:flex; align-items:center; gap:10px; }
+.nf-stat { display:flex; align-items:center; gap:10px; }
+.nf-stat svg { font-size:30px; color:#ed772f; }
+.nf-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; font:700 15px 'Figtree',sans-serif; border:2px solid #202973; background:#202973; color:#fff; border-radius:12px; padding:11px 20px; cursor:pointer; }
+.nf-btn.orange { background:#ed772f; border-color:#ed772f; color:#171a33; }
+.nf-btn.ghost { background:transparent; color:#202973; }
+.nf-btn:focus-visible { outline:3px solid #ed772f; outline-offset:3px; }
+.nf-stats { display:flex; flex-wrap:wrap; gap:12px 44px; margin:28px 0 40px; padding:18px 0; border-top:1px solid #dfe2ef; border-bottom:1px solid #dfe2ef; }
+.nf-num { font-size:28px; font-weight:800; color:#202973; }
+.nf-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:40px 0 18px; }
+.nf-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:22px; }
+.nf-card { background:#fff; border:1px solid #e6e8f2; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; }
+.nf-art { height:112px; background:#fdf3e2; display:flex; align-items:center; justify-content:center; font:800 40px 'Bricolage Grotesque',sans-serif; color:#202973; }
+.nf-body { padding:20px; display:flex; flex-direction:column; gap:14px; flex:1; }
+.nf-clamp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.nf-progress { display:flex; align-items:center; gap:12px; margin-top:auto; font-weight:600; }
+.nf-ring { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.nf-ring span { width:40px; height:40px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+.nf-row { display:flex; justify-content:space-between; gap:12px; }
+/* 3D depth and motion */
+.nf-btn { box-shadow:0 5px 0 #11173f, 0 10px 18px rgba(32,41,115,.25); transition:transform .12s, box-shadow .12s; }
+.nf-btn.orange { box-shadow:0 5px 0 #a94d12, 0 12px 22px rgba(0,0,0,.3); animation:nf-bounce 2.4s ease-in-out infinite; }
+.nf-btn.ghost { background:#fff; box-shadow:0 5px 0 #202973, 0 10px 18px rgba(32,41,115,.15); }
+.nf-btn:hover { animation:nf-bounce .6s ease; }
+.nf-btn:active { animation:none; transform:translateY(5px); box-shadow:0 0 0 transparent; }
+.nf-next { box-shadow:0 8px 0 #121848, 0 22px 36px rgba(32,41,115,.28); }
+.nf-card { box-shadow:0 6px 0 #dadded, 0 14px 28px rgba(32,41,115,.10); transition:transform .2s, box-shadow .2s; }
+.nf-card:hover { transform:translateY(-6px); box-shadow:0 10px 0 #d2d6ea, 0 24px 36px rgba(32,41,115,.16); }
+@keyframes nf-bounce { 0%,60%,100% { transform:translateY(0); } 70% { transform:translateY(-8px); } 80% { transform:translateY(0); } 90% { transform:translateY(-4px); } }
+@media (prefers-reduced-motion:reduce) { .nf *, .nf-btn:hover { animation:none !important; transition:none !important; } }
+@media (max-width:760px) { .nf-top { grid-template-columns:1fr; } }
+.nf-btn.red { background:#c62828; border-color:#c62828; box-shadow:0 5px 0 #7f1414; }
+.nf-actions { display:flex; flex-wrap:wrap; gap:16px; margin-top:24px; }
+.nf-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+`;
 
 function TeacherDashboard() {
   const [courses, setCourses] = useState([]);
-  const [openDialog, setOpenDialog] = useState(false);
-  const [openEditDialog, setOpenEditDialog] = useState(false);
-  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-  const [newCourse, setNewCourse] = useState({ title: '', description: '' });
-  const [editCourse, setEditCourse] = useState({ title: '', description: '' });
-  const [selectedCourse, setSelectedCourse] = useState(null);
+  const [mode, setMode] = useState(null); // 'create', 'edit' or 'delete'
+  const [form, setForm] = useState(empty);
+  const [selected, setSelected] = useState(null);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('success');
-  const [openQuestionCount, setOpenQuestionCount] = useState(0);
+  const [openCount, setOpenCount] = useState(0);
   const navigate = useNavigate();
   const { user } = useAuth();
   const instructor_id = user?.id || 1;
   const teacherName = user?.name || 'Teacher';
-  const isMobile = useMediaQuery('(max-width:600px)');
-  const isTablet = useMediaQuery('(max-width:900px)');
-
-  const fontStyle = { fontFamily: "'Space Grotesk', sans-serif" };
-  const bodyFont = { fontFamily: "'Inter', sans-serif" };
-  const headerPadding = isMobile ? '48px 20px' : isTablet ? '56px 32px' : '60px 80px';
-  const pagePadding = isMobile ? '36px 20px' : isTablet ? '44px 32px' : '50px 80px';
-
-  useEffect(() => {
-    fetchCourses();
-    fetchOpenQuestionCount();
-    // Refresh the badge periodically so a teacher who leaves the dashboard
-    // open still sees new questions come in without a manual refresh.
-    const interval = setInterval(fetchOpenQuestionCount, 45000);
-    return () => clearInterval(interval);
-  }, []);
 
   const fetchCourses = () => {
     axios.get(`${API}/api/courses`)
@@ -68,418 +85,106 @@ function TeacherDashboard() {
       .catch(err => console.log(err));
   };
 
-  const fetchOpenQuestionCount = () => {
-    const token = localStorage.getItem('token');
-    axios.get(`${API}/api/teacher-questions/open-count`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(res => setOpenQuestionCount(res.data.count || 0))
+  const fetchOpenCount = () => {
+    axios.get(`${API}/api/teacher-questions/open-count`, auth())
+      .then(res => setOpenCount(res.data.count || 0))
       .catch(err => console.log('Could not load open question count:', err));
   };
 
-  const handleCreateCourse = async () => {
+  useEffect(() => {
+    fetchCourses();
+    fetchOpenCount();
+    const interval = setInterval(fetchOpenCount, 45000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const openDialog = (type, course) => {
+    setSelected(course || null);
+    setForm(course ? { title: course.title, description: course.description || '' } : empty);
+    setMode(type);
+  };
+
+  const save = async () => {
+    const done = { create: 'created', edit: 'updated', delete: 'deleted' }[mode];
     try {
-      await axios.post(`${API}/api/courses`, {
-        title: newCourse.title,
-        description: newCourse.description,
-        instructor_id
-      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+      if (mode === 'create') await axios.post(`${API}/api/courses`, { ...form, instructor_id }, auth());
+      if (mode === 'edit') await axios.put(`${API}/api/courses/${selected.id}`, form, auth());
+      if (mode === 'delete') await axios.delete(`${API}/api/courses/${selected.id}`, auth());
       setMessageType('success');
-      setMessage('Course created successfully!');
-      setOpenDialog(false);
-      setNewCourse({ title: '', description: '' });
+      setMessage(`Course ${done} successfully!`);
+      setMode(null);
       fetchCourses();
     } catch (err) {
       setMessageType('error');
-      setMessage('Error creating course.');
+      setMessage(`Error: the course was not ${done}.`);
+      setMode(null);
     }
-  };
-
-  const handleEditCourse = async () => {
-    try {
-      await axios.put(`${API}/api/courses/${selectedCourse.id}`, {
-        title: editCourse.title,
-        description: editCourse.description
-      }, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      setMessageType('success');
-      setMessage('Course updated successfully!');
-      setOpenEditDialog(false);
-      fetchCourses();
-    } catch (err) {
-      setMessageType('error');
-      setMessage('Error updating course.');
-    }
-  };
-
-  const handleDeleteCourse = async () => {
-    try {
-      await axios.delete(`${API}/api/courses/${selectedCourse.id}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
-      setMessageType('success');
-      setMessage('Course deleted successfully!');
-      setOpenDeleteDialog(false);
-      fetchCourses();
-    } catch (err) {
-      setMessageType('error');
-      setMessage('Error deleting course.');
-    }
-  };
-
-  const openEdit = (course) => {
-    setSelectedCourse(course);
-    setEditCourse({ title: course.title, description: course.description });
-    setOpenEditDialog(true);
-  };
-
-  const openDelete = (course) => {
-    setSelectedCourse(course);
-    setOpenDeleteDialog(true);
   };
 
   return (
-    <Box style={{ background: '#fafafa', minHeight: '100vh', ...bodyFont }}>
-      <Box style={{
-        background: 'white',
-        padding: headerPadding,
-        borderBottom: '1px solid #f0f0f0',
-        position: 'relative',
-        overflow: 'hidden'
-      }}>
-        <Box style={{
-          position: 'absolute',
-          top: '-70px',
-          right: '-80px',
-          width: isMobile ? '220px' : '320px',
-          height: isMobile ? '220px' : '320px',
-          borderRadius: '50%',
-          background: 'linear-gradient(135deg, #e8eaf6, #e3f2fd)',
-          opacity: 0.7
-        }} />
-        <Box style={{
-          position: 'absolute',
-          bottom: '-90px',
-          right: isMobile ? '-30px' : '250px',
-          width: isMobile ? '150px' : '200px',
-          height: isMobile ? '150px' : '200px',
-          borderRadius: '50%',
-          background: '#fff3e0',
-          opacity: 0.6
-        }} />
+    <div className="nf">
+      <style>{css}</style>
+      <div className="nf-wrap">
+        <div className="nf-badge"><SchoolIcon fontSize="small" />Teacher Dashboard</div>
+        <h1>Welcome, {teacherName}!</h1>
+        <p style={{ marginTop: 12 }}>Create lessons, organise your courses and support your students.</p>
+        <div className="nf-actions">
+          <button className="nf-btn orange" onClick={() => openDialog('create')}><AddIcon fontSize="small" />Create course</button>
+          <button className="nf-btn" onClick={() => navigate('/teacher/pending')}><AssignmentLateIcon fontSize="small" />Pending submissions</button>
+          <Badge badgeContent={openCount} color="error" overlap="rectangular">
+            <button className="nf-btn ghost" onClick={() => navigate('/teacher/inbox')}><ForumIcon fontSize="small" />Student questions</button>
+          </Badge>
+        </div>
 
-        <Box style={{ position: 'relative', maxWidth: '780px' }}>
-          <Box style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            backgroundColor: '#fff3e0',
-            border: '1px solid #ff6f00',
-            borderRadius: '30px',
-            padding: '6px 16px',
-            marginBottom: '20px'
-          }}>
-            <Typography variant="body2" style={{ color: '#ff6f00', fontWeight: '700', ...bodyFont }}>
-              TEACHER DASHBOARD
-            </Typography>
-          </Box>
+        <div className="nf-stats">
+          <div className="nf-stat"><MenuBookIcon /><span className="nf-num">{courses.length}</span>total courses</div>
+          <div className="nf-stat"><PeopleIcon /><span className="nf-num">0</span>total students</div>
+        </div>
 
-          <Typography style={{
-            fontWeight: '800',
-            marginBottom: '12px',
-            color: '#0a0a0a',
-            fontSize: isMobile ? '34px' : '42px',
-            lineHeight: '1.15',
-            ...fontStyle
-          }}>
-            Manage your{' '}
-            <span style={{
-              background: 'linear-gradient(135deg, #1a237e, #0288d1)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}>
-              courses
-            </span>
-          </Typography>
-          <Typography variant="h6" style={{ color: '#666', fontWeight: '400', lineHeight: '1.6', maxWidth: '680px', ...bodyFont }}>
-            Welcome, {teacherName}. Create lessons, organize course content, and keep your classroom moving.
-          </Typography>
+        {message && <Alert severity={messageType} onClose={() => setMessage('')}>{message}</Alert>}
 
-          <Box style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '28px' }}>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => setOpenDialog(true)}
-              style={{
-                backgroundColor: '#1a237e',
-                borderRadius: '10px',
-                padding: '12px 24px',
-                fontWeight: '700',
-                textTransform: 'none',
-                boxShadow: '0 4px 15px rgba(26,35,126,0.25)',
-                ...bodyFont
-              }}
-            >
-              Create Course
-            </Button>
+        <div className="nf-head"><h2><MenuBookIcon />My courses</h2></div>
+        {courses.length === 0 && <p>No courses yet. Create your first course and start adding lessons.</p>}
+        <div className="nf-grid">
+          {courses.map(course => (
+            <div className="nf-card" key={course.id}>
+              <div className="nf-art"><MenuBookIcon style={{ fontSize: 56 }} /></div>
+              <div className="nf-body">
+                <h3>{course.title}</h3>
+                <p className="nf-clamp" style={{ marginBottom: 'auto' }}>{course.description || 'Create lessons and quizzes for this course.'}</p>
+                <button className="nf-btn" onClick={() => navigate(`/teacher/course/${course.id}/lessons`)}><AddIcon fontSize="small" />Build lessons</button>
+                <div className="nf-pair">
+                  <button className="nf-btn ghost" onClick={() => openDialog('edit', course)}><EditIcon fontSize="small" />Edit</button>
+                  <button className="nf-btn red" onClick={() => openDialog('delete', course)}><DeleteIcon fontSize="small" />Delete</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
-            <Button
-              variant="outlined"
-              startIcon={<AssignmentLateIcon />}
-              onClick={() => navigate('/teacher/pending')}
-              style={{
-                borderColor: '#ff6f00',
-                color: '#ff6f00',
-                borderRadius: '10px',
-                padding: '12px 24px',
-                fontWeight: '700',
-                textTransform: 'none',
-                ...bodyFont
-              }}
-            >
-              Pending Submissions
-            </Button>
-
-            <Badge
-              badgeContent={openQuestionCount}
-              color="error"
-              overlap="rectangular"
-              invisible={openQuestionCount === 0}
-              sx={{ '& .MuiBadge-badge': { right: 14, top: 6, fontWeight: 700 } }}
-            >
-              <Button
-                variant="outlined"
-                startIcon={<ForumIcon />}
-                onClick={() => navigate('/teacher/inbox')}
-                style={{
-                  borderColor: '#1a237e',
-                  color: '#1a237e',
-                  borderRadius: '10px',
-                  padding: '12px 24px',
-                  fontWeight: '700',
-                  textTransform: 'none',
-                  ...bodyFont
-                }}
-              >
-                Student Questions
-              </Button>
-            </Badge>
-          </Box>
-        </Box>
-      </Box>
-
-      <Box style={{ padding: pagePadding }}>
-        <Grid container spacing={3} style={{ marginBottom: '30px' }}>
-          <Grid item xs={12} sm={6}>
-            <Card elevation={0} style={{ borderRadius: '18px', textAlign: 'center', padding: '24px', border: '1px solid #f0f0f0', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
-              <SchoolIcon style={{ fontSize: '44px', color: '#1a237e', marginBottom: '10px' }} />
-              <Typography variant="h3" style={{ fontWeight: '800', color: '#1a237e', ...fontStyle }}>
-                {courses.length}
-              </Typography>
-              <Typography variant="body1" style={{ color: '#666', fontWeight: '600', ...bodyFont }}>
-                Total Courses
-              </Typography>
-            </Card>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <Card elevation={0} style={{ borderRadius: '18px', textAlign: 'center', padding: '24px', border: '1px solid #f0f0f0', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
-              <PeopleIcon style={{ fontSize: '44px', color: '#ff6f00', marginBottom: '10px' }} />
-              <Typography variant="h3" style={{ fontWeight: '800', color: '#ff6f00', ...fontStyle }}>
-                0
-              </Typography>
-              <Typography variant="body1" style={{ color: '#666', fontWeight: '600', ...bodyFont }}>
-                Total Students
-              </Typography>
-            </Card>
-          </Grid>
-        </Grid>
-
-        {message && (
-          <Alert severity={messageType} style={{ marginBottom: '24px', borderRadius: '10px' }} onClose={() => setMessage('')}>
-            {message}
-          </Alert>
-        )}
-
-        <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', gap: '16px', flexWrap: 'wrap' }}>
-          <Box>
-            <Typography style={{ fontWeight: '800', color: '#0a0a0a', fontSize: '26px', ...fontStyle }}>
-              My Courses
-            </Typography>
-            <Typography variant="body2" style={{ color: '#999', marginTop: '4px', ...bodyFont }}>
-              Build lessons and manage your course library
-            </Typography>
-          </Box>
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={() => setOpenDialog(true)}
-            style={{ borderColor: '#1a237e', color: '#1a237e', borderRadius: '10px', padding: '10px 18px', fontWeight: '700', textTransform: 'none', ...bodyFont }}
-          >
-            New Course
-          </Button>
-        </Box>
-
-        {courses.length === 0 ? (
-          <Card elevation={0} style={{ borderRadius: '18px', padding: isMobile ? '28px 18px' : '36px', textAlign: 'center', border: '1px solid #f0f0f0', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
-            <Typography variant="h6" style={{ color: '#333', fontWeight: '700', ...fontStyle }}>
-              No courses yet.
-            </Typography>
-            <Typography variant="body2" style={{ color: '#999', marginTop: '8px', ...bodyFont }}>
-              Create your first course and start adding lessons.
-            </Typography>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => setOpenDialog(true)}
-              style={{ marginTop: '20px', backgroundColor: '#1a237e', borderRadius: '10px', padding: '12px 24px', fontWeight: '700', textTransform: 'none', ...bodyFont }}
-            >
-              Create Course
-            </Button>
-          </Card>
-        ) : (
-          <Grid container spacing={3}>
-            {courses.map(course => (
-              <Grid item xs={12} sm={6} md={4} key={course.id}>
-                <Card elevation={0} style={{ borderRadius: '20px', overflow: 'hidden', border: '1px solid #f0f0f0', boxShadow: '0 2px 12px rgba(0,0,0,0.06)', height: '100%' }}>
-                  <Box style={{ background: 'linear-gradient(135deg, #1a237e, #283593)', padding: '28px 25px', minHeight: '140px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <Box style={{ width: '50px', height: '50px', borderRadius: '12px', background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
-                      <PlayCircleFilledIcon style={{ fontSize: '30px', color: 'white' }} />
-                    </Box>
-                    <Box>
-                      <Chip label="Course" size="small" style={{ backgroundColor: 'rgba(255,255,255,0.2)', color: 'white', fontWeight: '700', marginBottom: '8px' }} />
-                      <Typography style={{ color: 'white', fontWeight: '800', fontSize: '18px', lineHeight: '1.3', ...fontStyle }}>
-                        {course.title}
-                      </Typography>
-                    </Box>
-                  </Box>
-                  <CardContent style={{ padding: '22px 25px' }}>
-                    <Typography variant="body2" color="textSecondary" style={{ marginBottom: '20px', lineHeight: '1.6', minHeight: '44px', ...bodyFont }}>
-                      {course.description || 'Create structured lessons and quizzes for this course.'}
-                    </Typography>
-
-                    <Button
-                      fullWidth
-                      variant="contained"
-                      onClick={() => navigate(`/teacher/course/${course.id}/lessons`)}
-                      style={{ background: 'linear-gradient(135deg, #1a237e, #283593)', borderRadius: '10px', padding: '12px', marginBottom: '10px', textTransform: 'none', fontWeight: '700', boxShadow: 'none', ...bodyFont }}
-                    >
-                      Build Lessons
-                    </Button>
-
-                    <Box style={{ display: 'flex', gap: '8px' }}>
-                      <Button
-                        fullWidth
-                        variant="outlined"
-                        startIcon={<EditIcon />}
-                        onClick={() => openEdit(course)}
-                        style={{ borderColor: '#0288d1', color: '#0288d1', borderRadius: '10px', textTransform: 'none', fontWeight: '700', ...bodyFont }}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        fullWidth
-                        variant="outlined"
-                        startIcon={<DeleteIcon />}
-                        onClick={() => openDelete(course)}
-                        style={{ borderColor: '#f44336', color: '#f44336', borderRadius: '10px', textTransform: 'none', fontWeight: '700', ...bodyFont }}
-                      >
-                        Delete
-                      </Button>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        )}
-      </Box>
-
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle style={{ color: '#0a0a0a', fontWeight: '800', ...fontStyle }}>
-          Create New Course
-        </DialogTitle>
-        <DialogContent style={{ padding: '24px' }}>
-          <TextField
-            fullWidth
-            label="Course Title"
-            value={newCourse.title}
-            onChange={e => setNewCourse({ ...newCourse, title: e.target.value })}
-            margin="normal"
-            variant="outlined"
-            placeholder="e.g. Introduction to Algebra"
-          />
-          <TextField
-            fullWidth
-            label="Course Description"
-            value={newCourse.description}
-            onChange={e => setNewCourse({ ...newCourse, description: e.target.value })}
-            margin="normal"
-            variant="outlined"
-            multiline
-            rows={4}
-            placeholder="Describe what students will learn..."
-          />
+      <Dialog open={mode !== null} onClose={() => setMode(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>{mode === 'create' ? 'Create new course' : mode === 'edit' ? 'Edit course' : 'Delete course'}</DialogTitle>
+        <DialogContent>
+          {mode === 'delete' ? (
+            <p>Delete "{selected?.title}"? This permanently removes the course with all its lessons, sections and quizzes.</p>
+          ) : (
+            <>
+              <TextField fullWidth margin="normal" label="Course title" value={form.title}
+                onChange={e => setForm({ ...form, title: e.target.value })} />
+              <TextField fullWidth margin="normal" label="Course description" multiline rows={4} value={form.description}
+                onChange={e => setForm({ ...form, description: e.target.value })} />
+            </>
+          )}
         </DialogContent>
-        <DialogActions style={{ padding: '20px 24px' }}>
-          <Button onClick={() => setOpenDialog(false)} style={{ color: '#666', textTransform: 'none', ...bodyFont }}>Cancel</Button>
-          <Button onClick={handleCreateCourse} variant="contained"
-            style={{ backgroundColor: '#1a237e', borderRadius: '10px', textTransform: 'none', fontWeight: '700', ...bodyFont }}>
-            Create Course
-          </Button>
+        <DialogActions style={{ padding: '12px 24px 24px', gap: 8 }}>
+          <button className="nf-btn ghost" onClick={() => setMode(null)}>Cancel</button>
+          <button className={mode === 'delete' ? 'nf-btn red' : 'nf-btn'} onClick={save}>
+            {mode === 'create' ? 'Create course' : mode === 'edit' ? 'Save changes' : 'Delete course'}
+          </button>
         </DialogActions>
       </Dialog>
-
-      <Dialog open={openEditDialog} onClose={() => setOpenEditDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle style={{ color: '#0a0a0a', fontWeight: '800', ...fontStyle }}>
-          Edit Course
-        </DialogTitle>
-        <DialogContent style={{ padding: '24px' }}>
-          <TextField
-            fullWidth
-            label="Course Title"
-            value={editCourse.title}
-            onChange={e => setEditCourse({ ...editCourse, title: e.target.value })}
-            margin="normal"
-            variant="outlined"
-          />
-          <TextField
-            fullWidth
-            label="Course Description"
-            value={editCourse.description}
-            onChange={e => setEditCourse({ ...editCourse, description: e.target.value })}
-            margin="normal"
-            variant="outlined"
-            multiline
-            rows={4}
-          />
-        </DialogContent>
-        <DialogActions style={{ padding: '20px 24px' }}>
-          <Button onClick={() => setOpenEditDialog(false)} style={{ color: '#666', textTransform: 'none', ...bodyFont }}>Cancel</Button>
-          <Button onClick={handleEditCourse} variant="contained"
-            style={{ backgroundColor: '#0288d1', borderRadius: '10px', textTransform: 'none', fontWeight: '700', ...bodyFont }}>
-            Save Changes
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle style={{ color: '#0a0a0a', fontWeight: '800', ...fontStyle }}>
-          Delete Course
-        </DialogTitle>
-        <DialogContent style={{ padding: '24px' }}>
-          <Typography variant="h6" style={{ marginBottom: '10px', fontWeight: '700', ...fontStyle }}>
-            Are you sure you want to delete this course?
-          </Typography>
-          <Typography variant="body1" style={{ color: '#f44336', fontWeight: '700', ...bodyFont }}>
-            "{selectedCourse?.title}"
-          </Typography>
-          <Typography variant="body2" color="textSecondary" style={{ marginTop: '10px', lineHeight: '1.6', ...bodyFont }}>
-            This will permanently delete the course and all its lessons, sections, and quizzes. This cannot be undone.
-          </Typography>
-        </DialogContent>
-        <DialogActions style={{ padding: '20px 24px' }}>
-          <Button onClick={() => setOpenDeleteDialog(false)} style={{ color: '#666', textTransform: 'none', ...bodyFont }}>Cancel</Button>
-          <Button onClick={handleDeleteCourse} variant="contained"
-            style={{ backgroundColor: '#f44336', borderRadius: '10px', textTransform: 'none', fontWeight: '700', ...bodyFont }}>
-            Yes, Delete Course
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+    </div>
   );
 }
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Courses from './pages/Courses';
@@ -58,7 +58,7 @@ function Navbar() {
     { label: 'Courses', path: '/courses' },
     { label: 'Math Tools', path: '/math-tools' },
     { label: 'Live Quiz', path: '/live-quiz' },
-        { label: 'WAEC Practice', path: '/waec' },
+    { label: 'WAEC Practice', path: '/waec' },
     { label: 'Community', path: '/community' },
     { label: 'Our Founder', path: '/oyekola-toheeb' },
   ];
@@ -119,12 +119,7 @@ function Navbar() {
       top: 0,
       zIndex: 1100,
     },
-    logoArea: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '12px',
-      textDecoration: 'none',
-    },
+    logoArea: { display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' },
     logoMark: {
       width: '40px',
       height: '40px',
@@ -136,25 +131,9 @@ function Navbar() {
       justifyContent: 'center',
       flexShrink: 0,
     },
-    logoName: {
-      fontSize: '17px',
-      fontWeight: '500',
-      color: '#fff',
-      letterSpacing: '-0.3px',
-      lineHeight: '1.1',
-    },
-    logoSub: {
-      fontSize: '10px',
-      color: '#F59E0B',
-      letterSpacing: '0.18em',
-      fontWeight: '500',
-      textTransform: 'uppercase',
-    },
-    navLinks: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '8px',
-    },
+    logoName: { fontSize: '17px', fontWeight: '500', color: '#fff', letterSpacing: '-0.3px', lineHeight: '1.1' },
+    logoSub: { fontSize: '10px', color: '#F59E0B', letterSpacing: '0.18em', fontWeight: '500', textTransform: 'uppercase' },
+    navLinks: { display: 'flex', alignItems: 'center', gap: '8px' },
     navLink: {
       color: 'rgba(255,255,255,0.78)',
       textDecoration: 'none',
@@ -189,12 +168,7 @@ function Navbar() {
       display: 'inline-block',
       lineHeight: '1.4',
     },
-    userGreeting: {
-      fontSize: '13px',
-      color: 'rgba(255,255,255,0.75)',
-      marginLeft: '12px',
-      whiteSpace: 'nowrap',
-    },
+    userGreeting: { fontSize: '13px', color: 'rgba(255,255,255,0.75)', marginLeft: '12px', whiteSpace: 'nowrap' },
     hamburger: {
       background: 'none',
       border: 'none',
@@ -206,6 +180,12 @@ function Navbar() {
       padding: '4px',
     },
   };
+
+  // The link for the current page turns orange
+  const linkStyle = ({ isActive }) => ({
+    ...navStyles.navLink,
+    ...(isActive && { background: '#ff6f00', color: '#10163f', fontWeight: 700 }),
+  });
 
   return (
     <nav style={navStyles.wrapper}>
@@ -225,36 +205,13 @@ function Navbar() {
       {!isMobile ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <div style={navStyles.navLinks}>
-            <Link to="/" style={navStyles.navLink}>Home</Link>
-            <Link to="/courses" style={navStyles.navLink}>Courses</Link>
-            <Link to="/math-tools" style={navStyles.navLink}>Math Tools</Link>
-            <Link to="/live-quiz" style={navStyles.navLink}>Live Quiz</Link>
-                       <Link to="/waec" style={navStyles.navLink}>WAEC Practice</Link>
-            <Link to="/community" style={navStyles.navLink}>Community</Link>
-            <Link to="/oyekola-toheeb" style={navStyles.navLink}>Our Founder</Link>
-            {user && (
-              <Link to="/schools" style={navStyles.navLink}>Schools</Link>
-            )}
-            {user && user.role === 'student' && (
-              <Link to="/my-exams" style={navStyles.navLink}>My Exams</Link>
-            )}
-            {user && user.role === 'student' && (
-              <>
-                <Link to="/dashboard" style={navStyles.navLink}>Dashboard</Link>
-                <Link to="/badges" style={navStyles.navLink}>Badges</Link>
-              </>
-            )}
-            {user && user.role === 'teacher' && (
-              <Link to="/teacher" style={navStyles.navLink}>My Dashboard</Link>
-            )}
-            {user && user.role === 'admin' && (
-              <>
-                <Link to="/dashboard" style={navStyles.navLink}>Student View</Link>
-                <Link to="/teacher" style={navStyles.navLink}>Teacher View</Link>
-                <Link to="/admin" style={navStyles.navLink}>Admin Panel</Link>
-                <Link to="/badges" style={navStyles.navLink}>Badges</Link>
-              </>
-            )}
+            {navItems
+              .filter((item) => !item.action && !['/login', '/register'].includes(item.path))
+              .map((item) => (
+                <NavLink key={item.label} to={item.path} style={linkStyle}>
+                  {item.label}
+                </NavLink>
+              ))}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '16px' }}>
             {!user && (
@@ -284,9 +241,10 @@ function Navbar() {
             {navItems.map((item) => (
               <MenuItem
                 key={`${item.label}-${item.path}`}
-                component={Link}
+                component={item.action ? Link : NavLink}
                 to={item.path}
                 onClick={() => handleItemClick(item)}
+                sx={{ '&.active': { backgroundColor: '#ff6f00', color: '#10163f', fontWeight: 700 } }}
               >
                 {item.label}
               </MenuItem>
@@ -304,6 +262,11 @@ function NairafameAIWrapper() {
   return <NairafameAI user={user} />;
 }
 
+// Only these roles can open the page
+const guard = (page, roles = ['student', 'teacher', 'admin']) => (
+  <ProtectedRoute allowedRoles={roles}>{page}</ProtectedRoute>
+);
+
 function App() {
   return (
     <Router>
@@ -319,140 +282,36 @@ function App() {
         <Route path="/community" element={<Community />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/about" element={<About />} />
-                <Route path="/waec/objective/practice/:sessionId" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <WaecObjectiveSession />
-          </ProtectedRoute>
-        } />
-        <Route path="/waec/objective/results/:sessionId" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <WaecObjectiveResults />
-          </ProtectedRoute>
-        } />
-        <Route path="/waec/objective" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <WaecObjective />
-          </ProtectedRoute>
-        } />
-        <Route path="/waec/objective/question/:id" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <WaecObjectiveQuestion />
-          </ProtectedRoute>
-        } />
-        <Route path="/waec" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <WaecHome />
-          </ProtectedRoute>
-        } />
-        <Route path="/waec/theory" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <WaecPractice />
-          </ProtectedRoute>
-        } />
-        <Route path="/waec/question/:id" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <WaecQuestion />
-          </ProtectedRoute>
-        } />
+        <Route path="/waec/objective/practice/:sessionId" element={guard(<WaecObjectiveSession />)} />
+        <Route path="/waec/objective/results/:sessionId" element={guard(<WaecObjectiveResults />)} />
+        <Route path="/waec/objective" element={guard(<WaecObjective />)} />
+        <Route path="/waec/objective/question/:id" element={guard(<WaecObjectiveQuestion />)} />
+        <Route path="/waec" element={guard(<WaecHome />)} />
+        <Route path="/waec/theory" element={guard(<WaecPractice />)} />
+        <Route path="/waec/question/:id" element={guard(<WaecQuestion />)} />
         <Route path="/teacher/inbox" element={<TeacherInbox />} />
         <Route path="/oyekola-toheeb" element={<Portfolio />} />
-        <Route path="/dashboard" element={
-          <ProtectedRoute allowedRoles={['student', 'admin']}>
-            <Dashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/badges" element={
-          <ProtectedRoute allowedRoles={['student', 'admin']}>
-            <Badges />
-          </ProtectedRoute>
-        } />
+        <Route path="/dashboard" element={guard(<Dashboard />, ['student', 'admin'])} />
+        <Route path="/badges" element={guard(<Badges />, ['student', 'admin'])} />
         <Route path="/math-tools" element={<MathematicalTools />} />
         <Route path="/math-tools/linear-explorer" element={<LinearExplorer />} />
-        <Route path="/math-tools/quadratic-explorer" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <QuadraticExplorer />
-          </ProtectedRoute>
-        } />
-        <Route path="/live-quiz" element={
-  <ProtectedRoute allowedRoles={['student', 'admin']}>
-    <LiveQuiz />
-  </ProtectedRoute>
-} />
-        <Route path="/teacher" element={
-          <ProtectedRoute allowedRoles={['teacher', 'admin']}>
-            <TeacherDashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <AdminDashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/courses/:course_id/lessons/:lesson_id/builder" element={
-          <ProtectedRoute allowedRoles={['teacher', 'admin']}>
-            <LessonBuilder />
-          </ProtectedRoute>
-        } />
-        <Route path="/teacher/course/:course_id/lessons" element={
-          <ProtectedRoute allowedRoles={['teacher', 'admin']}>
-            <CourseLessons />
-          </ProtectedRoute>
-        } />
-        <Route path="/teacher/pending" element={
-  <ProtectedRoute allowedRoles={['teacher', 'admin']}>
-    <PendingSubmissions />
-  </ProtectedRoute>
-} />
-<Route path="/math-tools/set-theory-explorer" element={
-  <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-    <SetTheoryExplorer />
-  </ProtectedRoute>
-} />
-        <Route path="/schools" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <Schools />
-          </ProtectedRoute>
-        } />
-        <Route path="/schools/:schoolId/questions" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <QuestionBank />
-          </ProtectedRoute>
-        } />
-        <Route path="/schools/:schoolId/exams" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <SchoolExams />
-          </ProtectedRoute>
-        } />
-        <Route path="/schools/:schoolId/records" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <SchoolRecords />
-          </ProtectedRoute>
-        } />
-        <Route path="/schools/:schoolId/scores" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <SchoolScores />
-          </ProtectedRoute>
-        } />
-        <Route path="/schools/:schoolId/report-setup" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <SchoolReportSetup />
-          </ProtectedRoute>
-        } />
-        <Route path="/schools/:schoolId/members" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <SchoolMembers />
-          </ProtectedRoute>
-        } />
-        <Route path="/my-exams" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <SchoolExamsStudent />
-          </ProtectedRoute>
-        } />
-        <Route path="/schools/:schoolId/exams/:examId/results" element={
-          <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
-            <SchoolResults />
-          </ProtectedRoute>
-        } />
+        <Route path="/math-tools/quadratic-explorer" element={guard(<QuadraticExplorer />)} />
+        <Route path="/live-quiz" element={guard(<LiveQuiz />, ['student', 'admin'])} />
+        <Route path="/teacher" element={guard(<TeacherDashboard />, ['teacher', 'admin'])} />
+        <Route path="/admin" element={guard(<AdminDashboard />, ['admin'])} />
+        <Route path="/courses/:course_id/lessons/:lesson_id/builder" element={guard(<LessonBuilder />, ['teacher', 'admin'])} />
+        <Route path="/teacher/course/:course_id/lessons" element={guard(<CourseLessons />, ['teacher', 'admin'])} />
+        <Route path="/teacher/pending" element={guard(<PendingSubmissions />, ['teacher', 'admin'])} />
+        <Route path="/math-tools/set-theory-explorer" element={guard(<SetTheoryExplorer />)} />
+        <Route path="/schools" element={guard(<Schools />)} />
+        <Route path="/schools/:schoolId/questions" element={guard(<QuestionBank />)} />
+        <Route path="/schools/:schoolId/exams" element={guard(<SchoolExams />)} />
+        <Route path="/schools/:schoolId/records" element={guard(<SchoolRecords />)} />
+        <Route path="/schools/:schoolId/scores" element={guard(<SchoolScores />)} />
+        <Route path="/schools/:schoolId/report-setup" element={guard(<SchoolReportSetup />)} />
+        <Route path="/schools/:schoolId/members" element={guard(<SchoolMembers />)} />
+        <Route path="/my-exams" element={guard(<SchoolExamsStudent />)} />
+        <Route path="/schools/:schoolId/exams/:examId/results" element={guard(<SchoolResults />)} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Routes>
