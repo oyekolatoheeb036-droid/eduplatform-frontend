@@ -604,8 +604,7 @@ function Lessons() {
   };
 
   const sidebarContent = (
-    <Box style={{ width: '100%', height: '100%', backgroundColor: '#1a237e', color: 'white', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-      <Box style={{ padding: '20px', paddingBottom: '10px' }}>
+    <Box className="nf-side" style={{ width: '100%', height: '100%', backgroundColor: '#1a237e', color: 'white', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}><Box style={{ padding: '20px', paddingBottom: '10px' }}>
         <Box style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/courses')}
             style={{ color: 'white', textTransform: 'none', fontWeight: '700', padding: 0, ...bodyFont }}>

@@ -91,3 +91,18 @@
   color: #575c78;
   font: 600 16px 'Figtree', sans-serif;
 }
+/* Let the whole side menu scroll */
+.nf-side {
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  padding-bottom: 80px;
+}
+.nf-side > div {
+  flex: none !important;
+  overflow: visible !important;
+}
+@media (max-width: 768px) {
+  .nf-side { height: 100dvh !important; }
+}
