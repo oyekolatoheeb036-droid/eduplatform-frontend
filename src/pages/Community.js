@@ -77,7 +77,7 @@ const css = `
 .nf-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .nf-reply { background:#f4f5fb; border-radius:14px; padding:12px; }
 .nf-tools { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
-@media (max-width:760px) { .nf-layout { grid-template-columns:minmax(0,1fr); } .nf-rooms { flex-direction:row; position:static; overflow-x:auto; } .nf-rooms .nf-btn { white-space:nowrap; } }
+@media (max-width:760px) { .nf-layout { grid-template-columns:minmax(0,1fr); } .nf-rooms { position:static; max-height:none; overflow:visible; } }
 `;
 
 const initials = (name) => (name || 'S').trim().split(/\s+/).map(n => n[0]).join('').toUpperCase().slice(0, 2);
