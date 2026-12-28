@@ -704,6 +704,11 @@ function Lessons() {
                   <DiveDeeperChat section={selectedSection} />
                 ) : (
                   <>
+                  {!selectedSection.content && !selectedSection.html_content && !selectedSection.video_url &&
+  !selectedSection.website_url && selectedSection.type !== 'quiz' && (
+  <div className="nf-empty">📘 Notes for this section are coming soon.</div>
+)}
+            
                   {selectedSection.content && (
                       <Box style={{ marginBottom: '24px' }}>
                         {renderContent(selectedSection.content)}

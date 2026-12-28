@@ -53,3 +53,41 @@
     align-self: flex-start;
   }
 }
+/* Main lesson card */
+.nf-lessons .MuiCard-root {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* Question panel */
+.nf-lessons .MuiCardContent-root > div:has(.MuiTextField-root) {
+  background: #fdf3e2;
+  border: 1px solid #f3dfbd !important;
+  border-radius: 18px;
+  padding: 22px !important;
+}
+.nf-lessons .MuiCardContent-root .MuiInputBase-root {
+  background: #fff;
+}
+
+/* Bottom buttons */
+.nf-lessons .MuiCardContent-root > div:last-child {
+  border-top: 1px solid #e6e8f2;
+  padding-top: 24px;
+  gap: 16px !important;
+}
+.nf-lessons .MuiCardContent-root > div:last-child .MuiButton-root {
+  font-size: 15px !important;
+  padding: 12px 24px !important;
+}
+
+/* Message for a section with no notes */
+.nf-empty {
+  text-align: center;
+  padding: 32px 20px;
+  border: 2px dashed #cfd3e8;
+  border-radius: 18px;
+  color: #575c78;
+  font: 600 16px 'Figtree', sans-serif;
+}
