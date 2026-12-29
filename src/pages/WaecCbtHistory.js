@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Alert, CircularProgress } from '@mui/material';
 import { API } from '../config';
 import { css } from './WaecCbt';
@@ -10,6 +10,9 @@ const pctOf = (r) => (r.total ? Math.round((r.score * 100) / r.total) : 0);
 
 export default function WaecCbtHistory() {
   const navigate = useNavigate();
+  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const base = isJamb ? '/jamb' : '/waec';
+  const board = isJamb ? 'JAMB' : 'WAEC';
   const [rows, setRows] = useState([]);
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,8 +20,8 @@ export default function WaecCbtHistory() {
 
   useEffect(() => {
     Promise.all([
-      axios.get(`${API}/api/waec/cbt`, auth()),
-      axios.get(`${API}/api/waec/objective/exams`, auth()),
+      axios.get(`${API}/api/waec/cbt?board=${board}`, auth()),
+      axios.get(`${API}/api/waec/objective/exams?board=${board}`, auth()),
     ])
       .then(([h, e]) => {
         setRows(h.data);
@@ -26,7 +29,7 @@ export default function WaecCbtHistory() {
       })
       .catch((err) => setError(err.response?.data?.error || 'Could not load your scores.'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [board]);
 
   const title = (r) => {
     if (r.mode === 'topic') return (r.topics || []).join(', ');
@@ -40,9 +43,9 @@ export default function WaecCbtHistory() {
     <div className="nf">
       <style>{css}</style>
       <div className="nf-wrap nf-narrow">
-        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/waec'))}>← Back</button>
+        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(base))}>← Back</button>
         <h1>My CBT scores</h1>
-        <button className="nf-btn orange" style={{ marginTop: 18 }} onClick={() => navigate('/waec/cbt')}>New practice</button>
+        <button className="nf-btn orange" style={{ marginTop: 18 }} onClick={() => navigate(`${base}/cbt`)}>New practice</button>
 
         {loading && <div style={{ textAlign: 'center', marginTop: 48 }}><CircularProgress /></div>}
         {error && <Alert severity="error" style={{ marginTop: 20 }}>{error}</Alert>}
@@ -70,7 +73,7 @@ export default function WaecCbtHistory() {
               <div style={{ height: 10, borderRadius: 5, background: '#E6E8F2', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${pct}%`, background: color }} />
               </div>
-              <button className="nf-btn ghost" onClick={() => navigate(`/waec/cbt/${r.id}`)}>View solutions and topics</button>
+              <button className="nf-btn ghost" onClick={() => navigate(`${base}/cbt/${r.id}`)}>View solutions and topics</button>
             </div>
           );
         })}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Alert, CircularProgress } from '@mui/material';
 import ComputerIcon from '@mui/icons-material/Computer';
 import DescriptionIcon from '@mui/icons-material/Description';
@@ -73,6 +73,9 @@ export const css = `
 
 export default function WaecCbt() {
   const navigate = useNavigate();
+  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const board = isJamb ? 'JAMB' : 'WAEC';
+  const base = isJamb ? '/jamb' : '/waec';
   const [mode, setMode] = useState('paper');
   const [exams, setExams] = useState([]);
   const [topics, setTopics] = useState([]);
@@ -91,9 +94,9 @@ export default function WaecCbt() {
 
   useEffect(() => {
     Promise.all([
-      axios.get(`${API}/api/waec/objective/exams`, auth()),
-      axios.get(`${BASE}/topics`, auth()),
-      axios.get(`${BASE}/active`, auth()),
+      axios.get(`${API}/api/waec/objective/exams?board=${board}`, auth()),
+      axios.get(`${BASE}/topics?board=${board}`, auth()),
+      axios.get(`${BASE}/active?board=${board}`, auth()),
     ])
       .then(([e, t, a]) => {
         setExams(e.data);
@@ -103,7 +106,7 @@ export default function WaecCbt() {
       })
       .catch((err) => setError(err.response?.data?.error || 'Could not load CBT practice.'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [board]);
 
   const available = mode === 'paper'
     ? exams.find((e) => e.id === examId)?.question_count || 0
@@ -120,6 +123,7 @@ export default function WaecCbt() {
     try {
       const body = {
         mode,
+        board,
         minutes: Number(minutes) || suggested,
         lock_enabled: lock,
         max_leaves: Number(maxLeaves),
@@ -127,7 +131,7 @@ export default function WaecCbt() {
         ...(mode === 'paper' ? { exam_id: examId } : { topics: picked, count: total }),
       };
       const r = await axios.post(BASE, body, auth());
-      navigate(`/waec/cbt/${r.data.session_id}`);
+      navigate(`${base}/cbt/${r.data.session_id}`);
     } catch (err) {
       setError(err.response?.data?.error || 'Could not start.');
       setBusy(false);
@@ -140,10 +144,10 @@ export default function WaecCbt() {
     <div className="nf">
       <style>{css}</style>
       <div className="nf-wrap nf-narrow">
-        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/waec'))}>← Back</button>
-        <div className="nf-badge"><ComputerIcon fontSize="small" />WAEC CBT</div>
+        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(base))}>← Back</button>
+        <div className="nf-badge"><ComputerIcon fontSize="small" />{board} CBT</div>
         <h1>CBT practice</h1>
-        <button className="nf-btn ghost" style={{ marginTop: 14 }} onClick={() => navigate('/waec/cbt/history')}>My scores</button>
+        <button className="nf-btn ghost" style={{ marginTop: 14 }} onClick={() => navigate(`${base}/cbt/history`)}>My scores</button>
         <p style={{ marginTop: 12 }}>Practise under exam conditions with a timer, just like the real thing.</p>
 
         {loading ? (
@@ -154,7 +158,7 @@ export default function WaecCbt() {
             {active && (
               <div className="nf-panel">
                 <p>You have an unfinished practice.</p>
-                <button className="nf-btn" onClick={() => navigate(`/waec/cbt/${active}`)}><PlayArrowIcon fontSize="small" />Continue</button>
+                <button className="nf-btn" onClick={() => navigate(`${base}/cbt/${active}`)}><PlayArrowIcon fontSize="small" />Continue</button>
               </div>
             )}
 

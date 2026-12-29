@@ -296,6 +296,9 @@ function App() {
         <Route path="/waec" element={guard(<WaecHome />)} />
         <Route path="/jamb" element={guard(<WaecHome key="jamb" />)} />
         <Route path="/jamb/objective" element={guard(<WaecObjective key="jamb" />)} />
+        <Route path="/jamb/cbt" element={guard(<WaecCbt key="jamb" />)} />
+        <Route path="/jamb/cbt/history" element={guard(<WaecCbtHistory key="jamb" />)} />
+        <Route path="/jamb/cbt/:sessionId" element={guard(<WaecCbtSession key="jamb" />)} />
         <Route path="/jamb/practice/:sessionId" element={guard(<WaecObjectiveSession />)} />
         <Route path="/jamb/results/:sessionId" element={guard(<WaecObjectiveResults />)} />
         <Route path="/jamb/question/:id" element={guard(<WaecObjectiveQuestion />)} />

@@ -350,7 +350,7 @@ export default function WaecHome() {
       )}
 
       <div style={{ marginBottom: 28 }}>
-        {!isJamb && <button className="wh-btn" onClick={() => navigate('/waec/cbt')}>Start CBT Practice</button>}
+        <button className="wh-btn" onClick={() => navigate(isJamb ? '/jamb/cbt' : '/waec/cbt')}>Start CBT Practice</button>
       </div>
 
       {!isJamb && <WaecSearch />}

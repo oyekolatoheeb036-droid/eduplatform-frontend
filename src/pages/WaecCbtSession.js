@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Alert, CircularProgress, Dialog, DialogTitle, DialogActions } from '@mui/material';
 import TimerIcon from '@mui/icons-material/Timer';
 import FlagIcon from '@mui/icons-material/Flag';
@@ -83,6 +83,8 @@ const css = `
 export default function WaecCbtSession() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
+  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const base = isJamb ? '/jamb' : '/waec';
   const url = `${API}/api/waec/cbt/${sessionId}`;
   const store = `cbt_pending_${sessionId}`;
 
@@ -274,7 +276,7 @@ export default function WaecCbtSession() {
     return page(
       <>
         <div className="nf-badge" style={{ alignSelf: 'flex-start' }}><CheckCircleIcon fontSize="small" />Your result</div>
-        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/waec'))}>← Back</button>
+        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(base))}>← Back</button>
         <h1>Score: {results.score} / {results.total}</h1>
         {results.submit_reason === 'time_up' && <Alert severity="info">Submitted because time ran out.</Alert>}
         {results.submit_reason === 'left_page' && <Alert severity="warning">Submitted because you left the page too often.</Alert>}
@@ -314,7 +316,7 @@ export default function WaecCbtSession() {
             </div>
           );
         })()}
-        <button className="nf-btn orange" onClick={() => navigate('/waec/cbt')}><ReplayIcon fontSize="small" />New practice</button>
+        <button className="nf-btn orange" onClick={() => navigate(`${base}/cbt`)}><ReplayIcon fontSize="small" />New practice</button>
         {results.questions.map((q, i) => (
           <div key={q.id} className="nf-panel">
             <div><b>{i + 1}. </b><MathText>{q.stem}</MathText></div>
