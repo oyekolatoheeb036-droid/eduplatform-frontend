@@ -31,7 +31,6 @@ import SetTheoryExplorer from './pages/SetTheoryExplorer';
 import LiveQuiz from './pages/LiveQuiz';
 import WaecPractice from './pages/WaecPractice';
 import WaecHome from './pages/WaecHome';
-import JambHome from './pages/JambHome';
 import WaecCbt from './pages/WaecCbt';
 import WaecCbtHistory from './pages/WaecCbtHistory';
 import WaecCbtSession from './pages/WaecCbtSession';
@@ -295,7 +294,8 @@ function App() {
         <Route path="/waec/cbt/history" element={guard(<WaecCbtHistory />)} />
         <Route path="/waec/cbt/:sessionId" element={guard(<WaecCbtSession />)} />
         <Route path="/waec" element={guard(<WaecHome />)} />
-        <Route path="/jamb" element={guard(<JambHome />)} />
+        <Route path="/jamb" element={guard(<WaecHome key="jamb" />)} />
+        <Route path="/jamb/objective" element={guard(<WaecObjective key="jamb" />)} />
         <Route path="/jamb/practice/:sessionId" element={guard(<WaecObjectiveSession />)} />
         <Route path="/jamb/results/:sessionId" element={guard(<WaecObjectiveResults />)} />
         <Route path="/jamb/question/:id" element={guard(<WaecObjectiveQuestion />)} />

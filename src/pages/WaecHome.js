@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Container, Box, CircularProgress, Alert } from '@mui/material';
 import { API } from '../config';
 import WaecSearch from '../components/WaecSearch';
@@ -252,6 +252,8 @@ function PaperCard({ p, index, onOpen }) {
 
 export default function WaecHome() {
   const navigate = useNavigate();
+  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const board = isJamb ? 'JAMB' : 'WAEC';
   const [byYear, setByYear] = useState({});
   const [year, setYear] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -262,8 +264,8 @@ export default function WaecHome() {
     const load = async () => {
       try {
         const [theory, objective] = await Promise.all([
-          axios.get(`${API}/api/waec/exams`, { headers: authHeader() }),
-          axios.get(`${API}/api/waec/objective/exams`, { headers: authHeader() }),
+          isJamb ? { data: [] } : axios.get(`${API}/api/waec/exams`, { headers: authHeader() }),
+          axios.get(`${API}/api/waec/objective/exams?board=${board}`, { headers: authHeader() }),
         ]);
         const map = {};
         const add = (list, kind) =>
@@ -285,7 +287,7 @@ export default function WaecHome() {
       }
     };
     load();
-  }, []);
+  }, [isJamb, board]);
 
   if (loading) {
     return (
@@ -317,9 +319,9 @@ export default function WaecHome() {
       >
         <div className="wh-hero-text">
           <span className="wh-pill">EXAM PRACTICE</span>
-          <h1 className="wh-title">WAEC Past Questions</h1>
+          <h1 className="wh-title">{board} Past Questions</h1>
           <p className="wh-sub">
-            Choose a paper, then pick a question to practise or study the marking scheme.
+            {isJamb ? 'Choose a year, then practise the paper or study one question.' : 'Choose a paper, then pick a question to practise or study the marking scheme.'}
           </p>
           {allPapers.length > 0 && (
             <div className="wh-chips">
@@ -344,14 +346,14 @@ export default function WaecHome() {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       {dataYears.length === 0 && !error && (
-        <Alert severity="info">No WAEC papers have been uploaded yet.</Alert>
+        <Alert severity="info">No {board} papers have been uploaded yet.</Alert>
       )}
 
       <div style={{ marginBottom: 28 }}>
-        <button className="wh-btn" onClick={() => navigate('/waec/cbt')}>Start CBT Practice</button>
+        {!isJamb && <button className="wh-btn" onClick={() => navigate('/waec/cbt')}>Start CBT Practice</button>}
       </div>
 
-      <WaecSearch />
+      {!isJamb && <WaecSearch />}
 
       <div className="wh-years">
         {allYears.map((y, i) => (
@@ -379,7 +381,7 @@ export default function WaecHome() {
                 p={p}
                 index={i}
                 onOpen={() =>
-                  navigate(p.kind === 'objective' ? `/waec/objective?exam=${p.id}` : `/waec/theory?exam=${p.id}`)
+                  navigate(p.kind === 'objective' ? `${isJamb ? '/jamb' : '/waec'}/objective?exam=${p.id}` : `/waec/theory?exam=${p.id}`)
                 }
               />
             ))}

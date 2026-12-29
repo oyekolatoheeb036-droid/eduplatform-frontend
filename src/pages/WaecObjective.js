@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Container, Box, CircularProgress, Alert } from '@mui/material';
 import { API } from '../config';
 
@@ -168,6 +168,9 @@ const LAYERS = [
 
 export default function WaecObjective() {
   const navigate = useNavigate();
+  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const board = isJamb ? 'JAMB' : 'WAEC';
+  const base = isJamb ? '/jamb' : '/waec/objective';
   const [exams, setExams] = useState([]);
   const [examId, setExamId] = useState(null);
   const [topic, setTopic] = useState('all');
@@ -184,7 +187,7 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await axios.get(`${API}/api/waec/objective/exams`, { headers: authHeader() });
+        const res = await axios.get(`${API}/api/waec/objective/exams?board=${board}`, { headers: authHeader() });
         setExams(res.data);
         const wanted = Number(new URLSearchParams(window.location.search).get('exam'));
         const pick = res.data.find((x) => x.id === wanted) || res.data[0];
@@ -196,7 +199,7 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
       }
     };
     load();
-  }, []);
+  }, [board]);
 
   useEffect(() => {
   if (!examId) return;
@@ -231,7 +234,7 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
       const body = { exam_id: examId, random: shuffle };
       if (topic !== 'all') body.topic = topic;
       const res = await axios.post(`${API}/api/waec/objective/sessions`, body, { headers: authHeader() });
-      navigate(`/waec/objective/practice/${res.data.session_id}`);
+      navigate(`${base}/practice/${res.data.session_id}`);
     } catch (err) {
       setError(err.response?.data?.error || 'Could not start practice.');
       setStarting(false);
@@ -262,12 +265,12 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
       >
         <div className="wo-hero-text">
           <span className="wo-pill">OBJECTIVE PRACTICE</span>
-          <h1 className="wo-title">WAEC Objective Questions</h1>
+          <h1 className="wo-title">{board} Objective Questions</h1>
           <p className="wo-sub">
             Practise one question at a time. You see right or wrong straight away, with the full worked
             solution, and your score at the end.
           </p>
-          <Link className="wo-theory" to="/waec">Looking for theory questions and marking schemes?</Link>
+          <Link className="wo-theory" to={isJamb ? '/jamb' : '/waec'}>{isJamb ? 'Back to all JAMB years' : 'Looking for theory questions and marking schemes?'}</Link>
         </div>
 
         <div className="wo-scene" aria-hidden="true">
@@ -304,7 +307,7 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
                 className={`wo-tab${ex.id === examId ? ' wo-tab--on' : ''}`}
                 onClick={() => setExamId(ex.id)}
               >
-                {ex.year} {ex.subject} ({ex.paper})
+                {isJamb ? `JAMB ${ex.year} ${ex.subject}` : `${ex.year} ${ex.subject} (${ex.paper})`}
               </button>
             ))}
           </div>
@@ -322,7 +325,7 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
                 type="button"
                 className="wo-go"
                 style={{ transform: 'none' }}
-                onClick={() => navigate(`/waec/objective/practice/${resume.session_id}`)}
+                onClick={() => navigate(`${base}/practice/${resume.session_id}`)}
               >
                 Resume
               </button>
@@ -395,7 +398,7 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
               {shown.map((q, i) => (
   <Link
     key={q.id}
-    to={`/waec/objective/question/${q.id}${topic !== 'all' ? `?topic=${encodeURIComponent(topic)}` : ''}`}
+    to={`${base}/question/${q.id}${topic !== 'all' ? `?topic=${encodeURIComponent(topic)}` : ''}`}
     className="wo-q"
     style={{ '--i': Math.min(i, 14) }}
   >
