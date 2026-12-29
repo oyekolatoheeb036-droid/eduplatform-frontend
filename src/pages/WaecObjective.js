@@ -120,6 +120,31 @@ const CSS = `
   .wo-scene{align-self:center;height:220px}
   .wo-start{padding:22px}
 }
+/* compact layout on phones */
+@media(max-width:600px){
+  .wo-hero{padding:18px;border-radius:16px;margin-bottom:20px}
+  .wo-scene{display:none}
+  .wo-pill{font-size:.62rem;padding:3px 9px;margin-bottom:8px}
+  .wo-title{font-size:1.4rem;margin-bottom:6px}
+  .wo-sub{font-size:.85rem;margin-bottom:10px}
+  .wo-theory{font-size:.76rem;padding:6px 11px}
+  .wo-tabs{gap:10px;margin-bottom:18px}
+  .wo-tab{font-size:.82rem;padding:8px 12px;border-width:2px}
+  .wo-resume{padding:14px;margin-bottom:18px}
+  .wo-chips{gap:8px;margin-bottom:20px}
+  .wo-chip{font-size:.76rem;padding:5px 11px}
+  .wo-start-slot{margin-bottom:26px;padding:0 6px 8px 0}
+  .wo-start{padding:14px;gap:12px}
+  .wo-big{font-size:2.4rem}
+  .wo-start-t{font-size:.95rem;margin-bottom:6px}
+  .wo-go{font-size:.92rem;padding:10px 20px}
+  .wo-h2{font-size:1.1rem;margin-bottom:14px}
+  .wo-qgrid{grid-template-columns:repeat(3,1fr);gap:14px 10px}
+  .wo-q{padding:9px;border-radius:12px}
+  .wo-qn{font-size:1.25rem;margin-bottom:5px}
+  .wo-qt{font-size:.66rem;margin-bottom:5px;overflow-wrap:anywhere}
+  .wo-lv{font-size:.62rem}
+}
 @media(prefers-reduced-motion:reduce){
   .wo-layer,.wo-q{animation:none}
   .wo-start,.wo-stack,.wo-q{transition:none}
