@@ -142,6 +142,15 @@ const CSS = `
   .wh-desc{font-size:.82rem}
   .wh-btn{font-size:.9rem;padding:9px 18px;margin-top:4px}
 }
+/* compact banner on phones */
+@media(max-width:600px){
+  .wh-hero{padding:18px;border-radius:16px;margin-bottom:20px}
+  .wh-scene{display:none}
+  .wh-pill{font-size:.62rem;padding:3px 9px;margin-bottom:8px}
+  .wh-title{font-size:1.45rem;margin-bottom:6px}
+  .wh-sub{font-size:.85rem;margin-bottom:10px}
+  .wh-chip{font-size:.72rem;padding:4px 10px}
+}
 @media(prefers-reduced-motion:reduce){
   .wh-cube,.wh-sym,.wh-rise{animation:none}
   .wh-slab,.wh-card,.wh-scene{transition:none}
