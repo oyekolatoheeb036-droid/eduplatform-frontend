@@ -125,6 +125,23 @@ const CSS = `
   .wh-count{top:16px;right:20px}
   .wh-desc{flex:none}
 }
+/* compact cards on phones */
+@media(max-width:600px){
+  .wh-years{grid-template-columns:repeat(3,1fr);gap:22px 14px;padding:4px 12px 16px 2px;margin-bottom:24px}
+  .wh-slab{--D:10px;height:74px}
+  .wh-off{height:74px}
+  .wh-year,.wh-off .wh-year{font-size:1.35rem}
+  .wh-ysub{font-size:.65rem;margin-top:4px}
+  .wh-h2{font-size:1.15rem;margin-bottom:14px}
+  .wh-papers{gap:18px;padding:0 8px 8px 0}
+  .wh-card{padding:14px;gap:6px;border-radius:14px;box-shadow:5px 6px 0 #e9b283}
+  .wh-ctitle{font-size:1.1rem;padding-right:70px}
+  .wh-count{top:10px;right:14px}
+  .wh-count b{font-size:2rem}
+  .wh-count small{font-size:.6rem}
+  .wh-desc{font-size:.82rem}
+  .wh-btn{font-size:.9rem;padding:9px 18px;margin-top:4px}
+}
 @media(prefers-reduced-motion:reduce){
   .wh-cube,.wh-sym,.wh-rise{animation:none}
   .wh-slab,.wh-card,.wh-scene{transition:none}
