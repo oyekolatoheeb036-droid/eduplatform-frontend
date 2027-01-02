@@ -83,7 +83,8 @@ const css = `
 export default function WaecCbtSession() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
-  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const { pathname, search } = useLocation();
+  const isJamb = pathname.startsWith('/jamb');
   const base = isJamb ? '/jamb' : '/waec';
   const url = `${API}/api/waec/cbt/${sessionId}`;
   const store = `cbt_pending_${sessionId}`;
@@ -276,7 +277,7 @@ export default function WaecCbtSession() {
     return page(
       <>
         <div className="nf-badge" style={{ alignSelf: 'flex-start' }}><CheckCircleIcon fontSize="small" />Your result</div>
-        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(base))}>← Back</button>
+        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`${base}${search}`))}>← Back</button>
         <h1>Score: {results.score} / {results.total}</h1>
         {results.submit_reason === 'time_up' && <Alert severity="info">Submitted because time ran out.</Alert>}
         {results.submit_reason === 'left_page' && <Alert severity="warning">Submitted because you left the page too often.</Alert>}
@@ -316,7 +317,7 @@ export default function WaecCbtSession() {
             </div>
           );
         })()}
-        <button className="nf-btn orange" onClick={() => navigate(`${base}/cbt`)}><ReplayIcon fontSize="small" />New practice</button>
+        <button className="nf-btn orange" onClick={() => navigate(`${base}/cbt${search}`)}><ReplayIcon fontSize="small" />New practice</button>
         {results.questions.map((q, i) => (
           <div key={q.id} className="nf-panel">
             <div><b>{i + 1}. </b><MathText>{q.stem}</MathText></div>

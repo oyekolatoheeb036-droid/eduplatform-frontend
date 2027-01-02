@@ -135,7 +135,7 @@ export default function WaecCbt() {
         ...(mode === 'paper' ? { exam_id: examId } : { topics: picked, count: total }),
       };
       const r = await axios.post(BASE, body, auth());
-      navigate(`${base}/cbt/${r.data.session_id}`);
+      navigate(`${base}/cbt/${r.data.session_id}?${query}`);
     } catch (err) {
       setError(err.response?.data?.error || 'Could not start.');
       setBusy(false);
@@ -151,7 +151,7 @@ export default function WaecCbt() {
         <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`${base}?${query}`))}>← Back</button>
         <div className="nf-badge"><ComputerIcon fontSize="small" />{board} {subject} CBT</div>
         <h1>CBT practice</h1>
-        <button className="nf-btn ghost" style={{ marginTop: 14 }} onClick={() => navigate(`${base}/cbt/history`)}>My scores</button>
+        <button className="nf-btn ghost" style={{ marginTop: 14 }} onClick={() => navigate(`${base}/cbt/history?${query}`)}>My scores</button>
         <p style={{ marginTop: 12 }}>Practise under exam conditions with a timer, just like the real thing.</p>
 
         {loading ? (
@@ -162,7 +162,7 @@ export default function WaecCbt() {
             {active && (
               <div className="nf-panel">
                 <p>You have an unfinished practice.</p>
-                <button className="nf-btn" onClick={() => navigate(`${base}/cbt/${active}`)}><PlayArrowIcon fontSize="small" />Continue</button>
+                <button className="nf-btn" onClick={() => navigate(`${base}/cbt/${active}?${query}`)}><PlayArrowIcon fontSize="small" />Continue</button>
               </div>
             )}
 

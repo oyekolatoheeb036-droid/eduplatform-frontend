@@ -10,7 +10,9 @@ const pctOf = (r) => (r.total ? Math.round((r.score * 100) / r.total) : 0);
 
 export default function WaecCbtHistory() {
   const navigate = useNavigate();
-  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const { pathname, search } = useLocation();
+  const isJamb = pathname.startsWith('/jamb');
+  const query = `subject=${encodeURIComponent(new URLSearchParams(search).get('subject') || 'Mathematics')}`;
   const base = isJamb ? '/jamb' : '/waec';
   const board = isJamb ? 'JAMB' : 'WAEC';
   const [rows, setRows] = useState([]);
@@ -20,8 +22,8 @@ export default function WaecCbtHistory() {
 
   useEffect(() => {
     Promise.all([
-      axios.get(`${API}/api/waec/cbt?board=${board}`, auth()),
-      axios.get(`${API}/api/waec/objective/exams?board=${board}`, auth()),
+      axios.get(`${API}/api/waec/cbt?board=${board}&${query}`, auth()),
+      axios.get(`${API}/api/waec/objective/exams?board=${board}&${query}`, auth()),
     ])
       .then(([h, e]) => {
         setRows(h.data);
@@ -29,7 +31,7 @@ export default function WaecCbtHistory() {
       })
       .catch((err) => setError(err.response?.data?.error || 'Could not load your scores.'))
       .finally(() => setLoading(false));
-  }, [board]);
+  }, [board, query]);
 
   const title = (r) => {
     if (r.mode === 'topic') return (r.topics || []).join(', ');
@@ -43,9 +45,9 @@ export default function WaecCbtHistory() {
     <div className="nf">
       <style>{css}</style>
       <div className="nf-wrap nf-narrow">
-        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(base))}>← Back</button>
+        <button className="nf-btn ghost" style={{ alignSelf: 'flex-start', marginBottom: 16, marginRight: 12 }} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`${base}?${query}`))}>← Back</button>
         <h1>My CBT scores</h1>
-        <button className="nf-btn orange" style={{ marginTop: 18 }} onClick={() => navigate(`${base}/cbt`)}>New practice</button>
+        <button className="nf-btn orange" style={{ marginTop: 18 }} onClick={() => navigate(`${base}/cbt?${query}`)}>New practice</button>
 
         {loading && <div style={{ textAlign: 'center', marginTop: 48 }}><CircularProgress /></div>}
         {error && <Alert severity="error" style={{ marginTop: 20 }}>{error}</Alert>}
@@ -73,7 +75,7 @@ export default function WaecCbtHistory() {
               <div style={{ height: 10, borderRadius: 5, background: '#E6E8F2', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${pct}%`, background: color }} />
               </div>
-              <button className="nf-btn ghost" onClick={() => navigate(`${base}/cbt/${r.id}`)}>View solutions and topics</button>
+              <button className="nf-btn ghost" onClick={() => navigate(`${base}/cbt/${r.id}?${query}`)}>View solutions and topics</button>
             </div>
           );
         })}
