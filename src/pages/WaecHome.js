@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Container, Box, CircularProgress, Alert } from '@mui/material';
 import { API } from '../config';
 import WaecSearch from '../components/WaecSearch';
@@ -151,6 +151,10 @@ const CSS = `
   .wh-sub{font-size:.85rem;margin-bottom:10px}
   .wh-chip{font-size:.72rem;padding:4px 10px}
 }
+.wh-subjects{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.wh-subject{cursor:pointer;font-family:inherit;font-weight:700;font-size:.95rem;color:${NAVY};background:#fff;border:2px solid ${NAVY};border-radius:999px;padding:8px 18px}
+.wh-subject--on{background:${NAVY};color:#fff;border-color:${ORANGE}}
+.wh-subject--soon{cursor:default;color:#9aa0b8;border:2px dashed #cfd3e6;background:#f4f5f9}
 @media(prefers-reduced-motion:reduce){
   .wh-cube,.wh-sym,.wh-rise{animation:none}
   .wh-slab,.wh-card,.wh-scene{transition:none}
@@ -280,6 +284,15 @@ export default function WaecHome() {
   const navigate = useNavigate();
   const isJamb = useLocation().pathname.startsWith('/jamb');
   const board = isJamb ? 'JAMB' : 'WAEC';
+  const [params, setParams] = useSearchParams();
+  const subject = params.get('subject') || 'Mathematics';
+  const query = `subject=${encodeURIComponent(subject)}`;
+  const [subjects, setSubjects] = useState(['Mathematics']);
+  useEffect(() => {
+    axios.get(`${API}/api/waec/objective/subjects?board=${board}`, { headers: authHeader() })
+      .then((r) => setSubjects([...new Set(['Mathematics', ...r.data])]))
+      .catch(() => {});
+  }, [board]);
   const [byYear, setByYear] = useState({});
   const [year, setYear] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -290,8 +303,8 @@ export default function WaecHome() {
     const load = async () => {
       try {
         const [theory, objective] = await Promise.all([
-          isJamb ? { data: [] } : axios.get(`${API}/api/waec/exams`, { headers: authHeader() }),
-          axios.get(`${API}/api/waec/objective/exams?board=${board}`, { headers: authHeader() }),
+          isJamb ? { data: [] } : axios.get(`${API}/api/waec/exams?${query}`, { headers: authHeader() }),
+          axios.get(`${API}/api/waec/objective/exams?board=${board}&${query}`, { headers: authHeader() }),
         ]);
         const map = {};
         const add = (list, kind) =>
@@ -305,7 +318,7 @@ export default function WaecHome() {
         add(theory.data, 'theory');
         setByYear(map);
         const years = Object.keys(map).map(Number).sort((a, b) => b - a);
-        if (years.length > 0) setYear(years[0]);
+        setYear(years[0] || null);
       } catch (err) {
         setError(err.response?.data?.error || 'Could not load WAEC papers.');
       } finally {
@@ -313,7 +326,7 @@ export default function WaecHome() {
       }
     };
     load();
-  }, [isJamb, board]);
+  }, [isJamb, board, query]);
 
   if (loading) {
     return (
@@ -375,11 +388,26 @@ export default function WaecHome() {
         <Alert severity="info">No {board} papers have been uploaded yet.</Alert>
       )}
 
-      <div style={{ marginBottom: 28 }}>
-        <button className="wh-btn" onClick={() => navigate(isJamb ? '/jamb/cbt' : '/waec/cbt')}>Start CBT Practice</button>
+      <div className="wh-subjects">
+        {subjects.map((s) => (
+          <button key={s} type="button" aria-pressed={s === subject}
+            className={`wh-subject${s === subject ? ' wh-subject--on' : ''}`}
+            onClick={() => setParams({ subject: s }, { replace: true })}>
+            {s}
+          </button>
+        ))}
+        {['English Language', 'Physics', 'Chemistry', 'Biology']
+          .filter((s) => !subjects.includes(s))
+          .map((s) => (
+            <button key={s} type="button" disabled className="wh-subject wh-subject--soon">{s} · soon</button>
+          ))}
       </div>
 
-      {!isJamb && <WaecSearch />}
+      <div style={{ marginBottom: 28 }}>
+        <button className="wh-btn" onClick={() => navigate(`${isJamb ? '/jamb' : '/waec'}/cbt?${query}`)}>Start CBT Practice</button>
+      </div>
+
+      {!isJamb && subject === 'Mathematics' && <WaecSearch />}
 
       <div className="wh-years">
         {allYears.map((y, i) => (
@@ -407,7 +435,7 @@ export default function WaecHome() {
                 p={p}
                 index={i}
                 onOpen={() =>
-                  navigate(p.kind === 'objective' ? `${isJamb ? '/jamb' : '/waec'}/objective?exam=${p.id}` : `/waec/theory?exam=${p.id}`)
+                  navigate(p.kind === 'objective' ? `${isJamb ? '/jamb' : '/waec'}/objective?exam=${p.id}&${query}` : `/waec/theory?exam=${p.id}`)
                 }
               />
             ))}

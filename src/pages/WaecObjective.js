@@ -193,7 +193,9 @@ const LAYERS = [
 
 export default function WaecObjective() {
   const navigate = useNavigate();
-  const isJamb = useLocation().pathname.startsWith('/jamb');
+  const { pathname, search } = useLocation();
+  const isJamb = pathname.startsWith('/jamb');
+  const subject = new URLSearchParams(search).get('subject') || 'Mathematics';
   const board = isJamb ? 'JAMB' : 'WAEC';
   const base = isJamb ? '/jamb' : '/waec/objective';
   const [exams, setExams] = useState([]);
@@ -212,7 +214,7 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await axios.get(`${API}/api/waec/objective/exams?board=${board}`, { headers: authHeader() });
+        const res = await axios.get(`${API}/api/waec/objective/exams?board=${board}&subject=${encodeURIComponent(subject)}`, { headers: authHeader() });
         setExams(res.data);
         const wanted = Number(new URLSearchParams(window.location.search).get('exam'));
         const pick = res.data.find((x) => x.id === wanted) || res.data[0];
@@ -224,7 +226,7 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
       }
     };
     load();
-  }, [board]);
+  }, [board, subject]);
 
   useEffect(() => {
   if (!examId) return;
@@ -290,12 +292,12 @@ const initialTopic = useRef(new URLSearchParams(window.location.search).get('top
       >
         <div className="wo-hero-text">
           <span className="wo-pill">OBJECTIVE PRACTICE</span>
-          <h1 className="wo-title">{board} Objective Questions</h1>
+          <h1 className="wo-title">{board} {subject}</h1>
           <p className="wo-sub">
             Practise one question at a time. You see right or wrong straight away, with the full worked
             solution, and your score at the end.
           </p>
-          <Link className="wo-theory" to={isJamb ? '/jamb' : '/waec'}>{isJamb ? 'Back to all JAMB years' : 'Looking for theory questions and marking schemes?'}</Link>
+          <Link className="wo-theory" to={`${isJamb ? '/jamb' : '/waec'}?subject=${encodeURIComponent(subject)}`}>{isJamb ? 'Back to all JAMB years' : 'Looking for theory questions and marking schemes?'}</Link>
         </div>
 
         <div className="wo-scene" aria-hidden="true">

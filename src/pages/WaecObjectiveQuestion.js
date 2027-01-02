@@ -119,7 +119,7 @@ const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Typography sx={{ mb: 2 }}>
-  <Link to={`${isJamb ? '/jamb' : '/waec'}/objective?exam=${q.exam_id}${qs ? `&topic=${encodeURIComponent(topic)}` : ''}`}>
+  <Link to={`${isJamb ? '/jamb' : '/waec'}/objective?subject=${encodeURIComponent(q.subject)}&exam=${q.exam_id}${qs ? `&topic=${encodeURIComponent(topic)}` : ''}`}>
     &larr; {isJamb ? 'Back to JAMB Practice' : inTopic ? `All ${topic} questions` : 'All objective questions'}
   </Link>
 </Typography>
